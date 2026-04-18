@@ -1,0 +1,3317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Void Crown Idle RPG</title>
+  <style>
+    :root {
+      --bg: #050916;
+      --bg-soft: #0b1224;
+      --panel: rgba(14, 21, 40, 0.92);
+      --panel-2: rgba(18, 28, 52, 0.9);
+      --line: rgba(148, 177, 255, 0.14);
+      --text: #edf4ff;
+      --muted: #91a4cc;
+      --cyan: #66d8ff;
+      --blue: #6ea2ff;
+      --green: #7df0b2;
+      --amber: #ffd26e;
+      --purple: #b090ff;
+      --red: #ff7e9b;
+      --gold: #ffcf6b;
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: "Segoe UI", "Noto Sans KR", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(102, 216, 255, 0.12), transparent 24%),
+        radial-gradient(circle at top right, rgba(176, 144, 255, 0.11), transparent 21%),
+        radial-gradient(circle at bottom center, rgba(125, 240, 178, 0.07), transparent 28%),
+        linear-gradient(180deg, #040712, var(--bg) 45%, #050814 100%);
+      padding: 18px;
+      position: relative;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1560px, 100%);
+      margin: 0 auto;
+      display: grid;
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+    }
+
+    .topbar {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .brand-row,
+    .status-row,
+    .section-head,
+    .split {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .coins {
+      margin: 0;
+      font-size: clamp(2.3rem, 5vw, 4.5rem);
+      font-weight: 900;
+      line-height: 1;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+      min-height: 1.15em;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 0.82rem;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card,
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .stat-card span,
+    .small {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .stat-card strong,
+    .value {
+      display: block;
+      margin-top: 6px;
+      font-size: 1.08rem;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+      min-height: 1.2em;
+    }
+
+    .main-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .primary-column {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      min-height: 0;
+    }
+
+    .arena {
+      padding: 16px 16px 8px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .hero {
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(102, 216, 255, 0.12), transparent 25%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015));
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .hero::before {
+      width: 300px;
+      height: 300px;
+      background: rgba(102, 216, 255, 0.12);
+    }
+
+    .hero::after {
+      width: 220px;
+      height: 220px;
+      background: rgba(176, 144, 255, 0.12);
+      transform: translate(140px, 90px);
+    }
+
+    .click-button {
+      width: min(340px, 72vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 0;
+      cursor: pointer;
+      position: relative;
+      z-index: 2;
+      font-size: clamp(1.8rem, 5vw, 2.9rem);
+      font-weight: 900;
+      color: #04121f;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.2) 25%, transparent 28%),
+        linear-gradient(180deg, #c9faff, #66d8ff 42%, #326fff 100%);
+      box-shadow:
+        0 30px 48px rgba(0, 0, 0, 0.42),
+        0 0 0 18px rgba(102, 216, 255, 0.08),
+        inset 0 -18px 28px rgba(255, 255, 255, 0.14);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .click-button:hover {
+      transform: translateY(-2px) scale(1.01);
+      filter: brightness(1.04);
+    }
+
+    .click-button:active,
+    .click-button.active {
+      transform: scale(0.96);
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.45),
+        0 0 0 22px rgba(102, 216, 255, 0.12),
+        inset 0 -12px 20px rgba(255, 255, 255, 0.1);
+    }
+
+    .click-button span {
+      display: block;
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.34);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-stage {
+      display: none;
+    }
+
+    .hero-orbit,
+    .hero-spark {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.9;
+    }
+
+    .hero-orbit {
+      left: 50%;
+      top: 50%;
+      width: 430px;
+      height: 430px;
+      margin-left: -215px;
+      margin-top: -215px;
+      border: 1px solid rgba(102, 216, 255, 0.12);
+      animation: orbit-spin 18s linear infinite;
+    }
+
+    .hero-orbit::before,
+    .hero-orbit::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      margin: -8px;
+      background: radial-gradient(circle, rgba(255,255,255,0.95), rgba(102,216,255,0.2));
+      box-shadow: 0 0 18px rgba(102,216,255,0.35);
+    }
+
+    .hero-orbit::before {
+      transform: translateY(-205px);
+    }
+
+    .hero-orbit::after {
+      transform: translateX(205px);
+      background: radial-gradient(circle, rgba(255,255,255,0.95), rgba(176,144,255,0.2));
+      box-shadow: 0 0 18px rgba(176,144,255,0.35);
+    }
+
+    .hero-spark {
+      width: 10px;
+      height: 10px;
+      background: radial-gradient(circle, rgba(255,255,255,0.95), rgba(125,240,178,0.08));
+      box-shadow: 0 0 14px rgba(125,240,178,0.32);
+      animation: drift-float 6s ease-in-out infinite;
+    }
+
+    .hero-spark.s1 { left: 18%; top: 22%; animation-delay: 0s; }
+    .hero-spark.s2 { right: 20%; top: 28%; animation-delay: -1.3s; }
+    .hero-spark.s3 { left: 24%; bottom: 18%; animation-delay: -2.6s; }
+    .hero-spark.s4 { right: 18%; bottom: 22%; animation-delay: -3.4s; }
+
+    .click-wrap {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      justify-items: center;
+      gap: 14px;
+    }
+
+    .click-subline {
+      font-size: 0.86rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .charge-bar {
+      width: min(360px, 74vw);
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.18);
+    }
+
+    .charge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--gold));
+      transition: width 0.16s ease, filter 0.16s ease;
+    }
+
+    .charge-fill.ready {
+      filter: brightness(1.18);
+      animation: ready-pulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes orbit-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes drift-float {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(0.95); opacity: 0.5; }
+      50% { transform: translate3d(0, -18px, 0) scale(1.15); opacity: 1; }
+    }
+
+    @keyframes ready-pulse {
+      0%, 100% { box-shadow: 0 0 0 rgba(255, 207, 107, 0); }
+      50% { box-shadow: 0 0 24px rgba(255, 207, 107, 0.45); }
+    }
+
+    .floating-text {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      font-weight: 800;
+      color: var(--amber);
+      text-shadow: 0 0 16px rgba(255, 210, 110, 0.24);
+      transform: translate3d(-50%, 0, 0);
+      will-change: transform, opacity;
+      animation: float-up 0.9s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translate3d(-50%, 8px, 0) scale(0.82); }
+      12% { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(-50%, -92px, 0) scale(1.08); }
+    }
+
+    .screen-fx,
+    .screen-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    .screen-fx.shake {
+      animation: screen-shake 0.4s ease;
+    }
+
+    .screen-glow {
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.06), transparent 55%);
+      transition: opacity 0.18s ease;
+    }
+
+    .screen-glow.active {
+      opacity: 1;
+    }
+
+    @keyframes screen-shake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-4px, 1px, 0); }
+      40% { transform: translate3d(4px, -2px, 0); }
+      60% { transform: translate3d(-3px, 2px, 0); }
+      80% { transform: translate3d(2px, -1px, 0); }
+    }
+
+    .boss-panel,
+    .event-panel {
+      display: grid;
+      gap: 12px;
+    }
+
+    .progress {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress > div {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      transition: width 0.3s ease;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+    }
+
+    .sidebar {
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .side-deck-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .deck-nav {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(102, 216, 255, 0.18);
+      background: rgba(102, 216, 255, 0.08);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .utility-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: -4px;
+    }
+
+    .compact-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .auto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .compact-hidden {
+      display: none !important;
+    }
+
+    .grid-2,
+    .grid-3,
+    .grid-auto {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-auto { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+    .tabs {
+      margin-top: 0;
+      padding: 0 18px 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .event-banner {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .event-banner strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.98rem;
+    }
+
+    .mini-pager {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mini-arrow {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(102, 216, 255, 0.18);
+      background: rgba(102, 216, 255, 0.08);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .utility-card {
+      padding: 14px;
+      min-height: 172px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .tab-buttons {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tab-button,
+    .action-button,
+    .toggle-button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      color: var(--text);
+      background: linear-gradient(180deg, rgba(102, 216, 255, 0.22), rgba(102, 216, 255, 0.1));
+      border: 1px solid rgba(102, 216, 255, 0.14);
+      transition: transform 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, background 0.14s ease;
+    }
+
+    .tab-button:hover,
+    .action-button:hover,
+    .toggle-button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(102, 216, 255, 0.28);
+    }
+
+    .tab-button.active {
+      background: linear-gradient(180deg, rgba(125, 240, 178, 0.2), rgba(125, 240, 178, 0.09));
+      border-color: rgba(125, 240, 178, 0.24);
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .tab-panel {
+      display: none;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: grid;
+    }
+
+    .item-card {
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .item-card.active {
+      border-color: rgba(125, 240, 178, 0.3);
+      box-shadow: inset 0 0 0 1px rgba(125, 240, 178, 0.1);
+    }
+
+    .item-card.locked {
+      opacity: 0.52;
+    }
+
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .rarity-common { border-color: rgba(255, 255, 255, 0.08); }
+    .rarity-rare { border-color: rgba(110, 162, 255, 0.3); box-shadow: 0 0 24px rgba(110, 162, 255, 0.08) inset; }
+    .rarity-epic { border-color: rgba(176, 144, 255, 0.34); box-shadow: 0 0 24px rgba(176, 144, 255, 0.08) inset; }
+    .rarity-legendary { border-color: rgba(255, 207, 107, 0.36); box-shadow: 0 0 24px rgba(255, 207, 107, 0.08) inset; }
+    .rarity-mythic { border-color: rgba(255, 126, 155, 0.42); box-shadow: 0 0 24px rgba(255, 126, 155, 0.1) inset; }
+
+    .rarity-text-common { color: #dce7ff; }
+    .rarity-text-rare { color: var(--blue); }
+    .rarity-text-epic { color: var(--purple); }
+    .rarity-text-legendary { color: var(--gold); }
+    .rarity-text-mythic { color: var(--red); }
+
+    .scroll-area {
+      max-height: 420px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 8px;
+      overscroll-behavior: contain;
+      min-height: 0;
+    }
+
+    .inventory-card {
+      min-height: 0;
+    }
+
+    .inventory-scroll {
+      max-height: 420px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 8px;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+    }
+
+    .tooltip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      max-width: 280px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(5, 9, 19, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 0.84rem;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    .tooltip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .popup-stack {
+      display: none;
+    }
+
+    .popup {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(9, 15, 28, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow);
+      animation: popup-in 0.22s ease;
+    }
+
+    @keyframes popup-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .gacha-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(1, 4, 12, 0.78);
+      z-index: 95;
+      padding: 18px;
+    }
+
+    .gacha-modal.show {
+      display: flex;
+    }
+
+    .gacha-card {
+      width: min(420px, 100%);
+      min-height: 360px;
+      padding: 22px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(12, 18, 36, 0.98), rgba(10, 16, 30, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      gap: 14px;
+      justify-items: center;
+      text-align: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .egg-visual {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.24) 26%, transparent 28%),
+        linear-gradient(180deg, #f4fbff, #87e5ff 42%, #3b7cff 100%);
+      box-shadow:
+        0 0 0 18px rgba(102, 216, 255, 0.06),
+        inset 0 -16px 30px rgba(255, 255, 255, 0.16),
+        0 18px 30px rgba(0, 0, 0, 0.34);
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .egg-visual.shake {
+      animation: egg-shake 0.45s linear infinite;
+    }
+
+    .egg-visual.flash {
+      animation: egg-flash 0.3s ease-in-out 2;
+    }
+
+    .egg-visual.rare { box-shadow: 0 0 22px rgba(110, 162, 255, 0.5), 0 0 0 18px rgba(110, 162, 255, 0.09), inset 0 -16px 30px rgba(255, 255, 255, 0.16); }
+    .egg-visual.epic { box-shadow: 0 0 28px rgba(176, 144, 255, 0.5), 0 0 0 18px rgba(176, 144, 255, 0.09), inset 0 -16px 30px rgba(255, 255, 255, 0.16); }
+    .egg-visual.legendary { box-shadow: 0 0 34px rgba(255, 207, 107, 0.52), 0 0 0 18px rgba(255, 207, 107, 0.1), inset 0 -16px 30px rgba(255, 255, 255, 0.16); }
+    .egg-visual.mythic { box-shadow: 0 0 38px rgba(255, 126, 155, 0.55), 0 0 0 18px rgba(255, 126, 155, 0.12), inset 0 -16px 30px rgba(255, 255, 255, 0.16); }
+
+    @keyframes egg-shake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-4deg) translateX(-4px); }
+      50% { transform: rotate(3deg) translateX(4px) scale(1.02); }
+      75% { transform: rotate(-2deg) translateX(-2px); }
+    }
+
+    @keyframes egg-flash {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.8); }
+    }
+
+    .leaderboard-list,
+    .quest-list,
+    .relic-list,
+    .research-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .dev-toggle {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+    }
+
+    .dev-panel {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 96;
+      width: min(420px, calc(100vw - 36px));
+      display: none;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(5, 10, 20, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: var(--shadow);
+    }
+
+    .dev-panel.show {
+      display: grid;
+    }
+
+    @media (max-width: 1180px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .tab-buttons {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 820px) {
+      body {
+        padding: 12px;
+      }
+
+      .stats-grid,
+      .grid-2,
+      .grid-3,
+      .tab-buttons {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar,
+      .arena,
+      .sidebar,
+      .tabs {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .utility-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel topbar">
+      <div class="brand-row">
+        <div>
+          <div class="eyebrow">Void Crown Idle RPG</div>
+          <h1 class="coins" id="coinsText">0 Coins</h1>
+        </div>
+        <div class="pill-row" id="topPills"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><span>Coins Per Click</span><strong id="cpcText">1</strong></div>
+        <div class="stat-card"><span>Coins Per Second</span><strong id="cpsText">0</strong></div>
+        <div class="stat-card"><span>Multiplier</span><strong id="multiplierText">x1</strong></div>
+        <div class="stat-card"><span>Total Clicks</span><strong id="clicksText">0</strong></div>
+        <div class="stat-card"><span>Gems</span><strong id="gemsText">0</strong></div>
+      </div>
+      <div class="event-banner">
+        <div>
+          <strong id="eventForecastTitle">다음 월드 이벤트 대기 중</strong>
+          <div class="small" id="eventForecastText">곧 새로운 이벤트가 시작됩니다.</div>
+        </div>
+        <span class="pill" id="eventForecastTimer">--</span>
+      </div>
+    </section>
+
+    <section class="main-layout">
+      <div class="primary-column">
+        <section class="panel arena">
+          <div class="hero" id="heroArea">
+            <div class="hero-stage" aria-hidden="true">
+              <div class="hero-orbit"></div>
+              <div class="hero-spark s1"></div>
+              <div class="hero-spark s2"></div>
+              <div class="hero-spark s3"></div>
+              <div class="hero-spark s4"></div>
+            </div>
+            <div class="click-wrap">
+              <button class="click-button" id="clickButton"><span id="clickLabel">VOID TAP</span></button>
+              <div class="click-subline" id="clickSubline">Build charge and detonate bursts</div>
+              <div class="charge-bar"><div class="charge-fill" id="chargeFill"></div></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card boss-panel">
+              <div class="section-head">
+                <strong>Boss</strong>
+                <span class="pill" id="bossState">대기 중</span>
+              </div>
+              <div class="small" id="bossDesc">보스를 소환하면 제한 시간 동안 클릭으로 피해를 입힙니다.</div>
+              <div class="progress"><div id="bossHpBar"></div></div>
+              <div class="split small">
+                <span id="bossHpText">HP 0 / 0</span>
+                <span id="bossTimerText">0s</span>
+              </div>
+              <button class="action-button" id="bossButton">보스 소환</button>
+            </div>
+
+            <div class="card event-panel">
+              <div class="section-head">
+                <strong>World Events</strong>
+                <span class="pill" id="eventState">안정</span>
+              </div>
+              <div class="small" id="eventDesc">현재 활성 이벤트가 없습니다.</div>
+              <div class="progress"><div id="eventBar"></div></div>
+              <div class="split small">
+                <span id="eventTimerText">0s</span>
+                <span id="comboText">Combo x1</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel tabs">
+          <div class="tab-buttons" id="tabButtons"></div>
+          <div class="tab-panel active" id="tab-upgrades"></div>
+          <div class="tab-panel" id="tab-pets"></div>
+          <div class="tab-panel" id="tab-zones"></div>
+          <div class="tab-panel" id="tab-rebirth"></div>
+          <div class="tab-panel" id="tab-skills"></div>
+          <div class="tab-panel" id="tab-relics"></div>
+          <div class="tab-panel" id="tab-shop"></div>
+        </section>
+      </div>
+
+      <aside class="panel sidebar">
+        <div class="card">
+          <div class="section-head">
+            <strong>Quest Board</strong>
+            <span class="pill" id="questProgressText">0 / 0</span>
+          </div>
+          <div class="quest-list" id="questList"></div>
+        </div>
+
+        <div class="card utility-card">
+          <div class="section-head">
+            <strong id="utilityTitle">Auras</strong>
+            <div class="mini-pager">
+              <button class="mini-arrow" id="utilityPrevButton" type="button">&#8249;</button>
+              <span class="pill" id="utilityIndexText">1 / 3</span>
+              <button class="mini-arrow" id="utilityNextButton" type="button">&#8250;</button>
+            </div>
+          </div>
+          <div class="small" id="utilityDesc">보조 시스템을 넘겨 보세요.</div>
+          <div id="utilityContent"></div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+  <div class="popup-stack" id="popupStack"></div>
+  <div class="screen-fx" id="screenFx"></div>
+  <div class="screen-glow" id="screenGlow"></div>
+
+  <div class="gacha-modal" id="gachaModal">
+    <div class="gacha-card">
+      <div class="eyebrow">Egg Chamber</div>
+      <div class="egg-visual" id="eggVisual"></div>
+      <div class="value" id="gachaTitle">알 준비 완료</div>
+      <div class="small" id="gachaSubtitle">단일 오픈 또는 x10 오픈을 선택할 수 있습니다.</div>
+      <div class="grid-2" style="width:100%;">
+        <button class="toggle-button" id="gachaSkipButton">Skip</button>
+        <button class="toggle-button" id="gachaCloseButton">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="dev-toggle" id="devToggle" aria-hidden="true">debug</button>
+  <div class="dev-panel" id="devPanel">
+    <div class="section-head">
+      <strong>Developer Panel</strong>
+      <button class="toggle-button" id="devCloseButton">닫기</button>
+    </div>
+    <div class="small">관리자 이메일 또는 디버그 플래그가 있는 경우에만 열립니다.</div>
+    <div class="grid-3">
+      <button class="action-button" id="devAddCoins">+1M Coins</button>
+      <button class="action-button" id="devAddGems">+100 Gems</button>
+      <button class="action-button" id="devSpawnPet">Spawn Pet</button>
+      <button class="action-button" id="devRebirth">Sim Rebirth</button>
+      <button class="action-button" id="devEvent">Trigger Event</button>
+      <button class="action-button" id="devReset">Reset Save</button>
+    </div>
+  </div>
+
+  <script>
+    const SAVE_KEY = "void-crown-idle-rpg-v1";
+    const SAVE_VERSION = 2;
+    const MAX_REBIRTHS = 1000;
+    const REBIRTH_BASE_COST = 1000000;
+    const REBIRTH_SCALE = 2.2;
+    const TABS = [
+      { id: "upgrades", label: "Upgrades" },
+      { id: "pets", label: "Pets" },
+      { id: "zones", label: "Zones" },
+      { id: "rebirth", label: "Rebirth" },
+      { id: "skills", label: "Skills" },
+      { id: "relics", label: "Relics" },
+      { id: "shop", label: "Shop" }
+    ];
+
+    const zones = [
+      { id: "meadow", name: "Neon Meadow", unlockRebirth: 0, baseMultiplier: 1, progressFactor: 0.011, eggBase: 350, skin: "cyan" },
+      { id: "forge", name: "Crystal Forge", unlockRebirth: 25, baseMultiplier: 1.6, progressFactor: 0.016, eggBase: 350000, skin: "gold" },
+      { id: "rift", name: "Void Rift", unlockRebirth: 100, baseMultiplier: 2.5, progressFactor: 0.023, eggBase: 80000000, skin: "purple" },
+      { id: "crown", name: "Astral Crown", unlockRebirth: 250, baseMultiplier: 4.2, progressFactor: 0.032, eggBase: 4200000000, skin: "red" }
+    ];
+
+    const buildingConfigs = [
+      { id: "cursor", name: "Cursor Drone", baseCost: 25, cps: 0.3, unlockAt: 20, desc: "초반 자동 코인 공급." },
+      { id: "mine", name: "Pulse Mine", baseCost: 180, cps: 2.2, unlockAt: 150, desc: "꾸준한 중반 성장." },
+      { id: "lab", name: "Echo Lab", baseCost: 2200, cps: 18, unlockAt: 1200, desc: "연구형 고효율 건물." },
+      { id: "reactor", name: "Void Reactor", baseCost: 28000, cps: 140, unlockAt: 20000, desc: "후반 자동화 핵심." }
+    ];
+
+    const upgradeConfigs = [
+      { id: "clickPower", name: "Click Power", baseCost: 15, unlockAt: 0, tooltip: "클릭당 기본 수익을 +1 증가시킵니다." },
+      { id: "multiplier", name: "Core Multiplier", baseCost: 300, unlockAt: 250, tooltip: "전역 배수를 +1 증가시킵니다." },
+      { id: "mutation", name: "Mutation Chance", baseCost: 1200, unlockAt: 900, tooltip: "업그레이드 구매 시 강화 변이 확률이 증가합니다." },
+      { id: "critical", name: "Critical Insight", baseCost: 2000, unlockAt: 1500, tooltip: "크리티컬 확률과 상한을 증가시킵니다." },
+      { id: "combo", name: "Combo Thread", baseCost: 800, unlockAt: 600, tooltip: "콤보 지속 시간과 보너스를 늘립니다." }
+    ];
+
+    const petNamesByZone = {
+      meadow: ["Sprout Cub", "Dew Fox", "Glint Finch", "Moss Drifter", "Aurora Stag", "Bloom Drake"],
+      forge: ["Coal Pup", "Prism Lynx", "Chrome Beetle", "Solar Ram", "Lava Moth", "Forge Basilisk"],
+      rift: ["Echo Imp", "Nebula Owl", "Pulse Serpent", "Phase Hound", "Warp Tiger", "Singularity Whale"],
+      crown: ["Halo Hare", "Nova Raven", "Celestial Kirin", "Astral Wolf", "Crown Phoenix", "Infinity Wyrm"]
+    };
+
+    const rarities = [
+      { id: "common", chance: 0.60, className: "common", multi: 1 },
+      { id: "rare", chance: 0.25, className: "rare", multi: 1.8 },
+      { id: "epic", chance: 0.10, className: "epic", multi: 3 },
+      { id: "legendary", chance: 0.04, className: "legendary", multi: 5.5 },
+      { id: "mythic", chance: 0.01, className: "mythic", multi: 9 }
+    ];
+
+    const skillTree = [
+      { id: "clickMastery", branch: "Click", name: "Click Mastery", max: 10, effect: 0.08, tooltip: "클릭 수익 +8% / 레벨" },
+      { id: "cpsMastery", branch: "CPS", name: "CPS Mastery", max: 10, effect: 0.08, tooltip: "CPS +8% / 레벨" },
+      { id: "petBond", branch: "Pet", name: "Pet Bond", max: 10, effect: 0.10, tooltip: "펫 효과 +10% / 레벨" },
+      { id: "critMastery", branch: "Click", name: "Crit Mastery", max: 8, effect: 0.01, tooltip: "크리티컬 확률 +1% / 레벨" },
+      { id: "expeditionLore", branch: "Pet", name: "Expedition Lore", max: 8, effect: 0.1, tooltip: "원정 보상 +10% / 레벨" },
+      { id: "researchLore", branch: "CPS", name: "Research Lore", max: 8, effect: 0.08, tooltip: "연구 속도 +8% / 레벨" }
+    ];
+
+    const researchConfigs = [
+      { id: "nanoTools", name: "Nano Tools", baseTime: 60, bonusType: "click", effect: 0.15 },
+      { id: "deepCores", name: "Deep Cores", baseTime: 90, bonusType: "cps", effect: 0.15 },
+      { id: "riftTheory", name: "Rift Theory", baseTime: 120, bonusType: "multiplier", effect: 0.06 }
+    ];
+
+    const auraConfigs = [
+      { id: "overdrive", name: "Overdrive", duration: 20, cooldown: 90, effectType: "cps", effect: 2.5, desc: "20초 동안 CPS x2.5" },
+      { id: "focus", name: "Focus Burst", duration: 15, cooldown: 75, effectType: "click", effect: 3, desc: "15초 동안 클릭 수익 x3" },
+      { id: "timewarp", name: "Time Warp", duration: 12, cooldown: 120, effectType: "speed", effect: 2, desc: "12초 동안 시간 흐름 x2" }
+    ];
+
+    const relicPool = [
+      { id: "critCore", name: "Critical Core", effectType: "crit", effect: 0.05, desc: "크리티컬 확률 +5%" },
+      { id: "burstCell", name: "Burst Cell", effectType: "cpsBurst", effect: 0.25, desc: "CPS +25%" },
+      { id: "comboRing", name: "Combo Ring", effectType: "combo", effect: 0.35, desc: "콤보 지속 +35%" },
+      { id: "gemLens", name: "Gem Lens", effectType: "gems", effect: 0.2, desc: "젬 획득 +20%" }
+    ];
+
+    const dungeonConfigs = [
+      { id: "glass", name: "Glass Dungeon", duration: 25, rewardGems: 2, bossHpFactor: 20, desc: "자동 수익이 절반이 되지만 희귀 젬을 노릴 수 있습니다." },
+      { id: "rush", name: "Rush Dungeon", duration: 18, rewardGems: 4, bossHpFactor: 28, desc: "짧은 시간 안에 강한 보스를 처치하세요." }
+    ];
+
+    const DAILY_QUEST_RESET_MS = 24 * 60 * 60 * 1000;
+
+    const questTemplates = [
+      { id: "clickQuest", type: "clicks", goal: 250, rewardCoins: 500, rewardGems: 0, text: "250번 클릭하기" },
+      { id: "earnQuest", type: "coins", goal: 3000, rewardCoins: 1000, rewardGems: 0, text: "3K 코인 벌기" },
+      { id: "petQuest", type: "pets", goal: 1, rewardCoins: 1500, rewardGems: 0, text: "펫 1마리 얻기" }
+    ];
+
+    const titleConfigs = [
+      { id: "speedClicker", tier: "Beginner", name: "Speed Clicker", gems: 50, luck: 0, check: () => state.totalClicks >= 1000 },
+      { id: "petOwner", tier: "Beginner", name: "Pet Owner", gems: 75, luck: 0.1, check: () => state.pets.length >= 5 },
+      { id: "clickBeginner", tier: "Beginner", name: "Click Beginner", gems: 100, luck: 0, check: () => state.totalClicks >= 10000 },
+      { id: "smallEarner", tier: "Beginner", name: "Small Earner", gems: 150, luck: 0, check: () => state.totalEarned >= 10000000 },
+      { id: "zoneTraveler", tier: "Midgame", name: "Zone Traveler", gems: 500, luck: 0.4, check: () => zones.findIndex((zone) => zone.id === state.zoneId) >= 2 },
+      { id: "luckyOne", tier: "Midgame", name: "Lucky One", gems: 800, luck: 0.8, check: () => (state.totalCrits || 0) >= 5000 },
+      { id: "gemFinder", tier: "Midgame", name: "Gem Finder", gems: 1500, luck: 1.2, check: () => state.gems >= 100000 },
+      { id: "smartInvestor", tier: "Midgame", name: "Smart Investor", gems: 900, luck: 0.4, check: () => (state.investmentProfit || 0) >= 100000000 },
+      { id: "mythicPetCollector", tier: "Midgame", name: "Mythic Pet Collector", gems: 1200, luck: 1.1, check: () => state.pets.filter((pet) => pet.rarity === "mythic").length >= 10 },
+      { id: "rebirthGrinder", tier: "Endgame", name: "Rebirth Grinder", gems: 1200, luck: 1.5, check: () => state.rebirths >= 100 },
+      { id: "idleKing", tier: "Endgame", name: "Idle King", gems: 6000, luck: 2.5, check: () => state.rebirths >= 500 },
+      { id: "dimensionBreaker", tier: "Endgame", name: "Dimension Breaker", gems: 12000, luck: 3, check: () => state.zoneId === "crown" && (state.zoneProgress.crown || 0) >= 250000 },
+      { id: "rngSurvivor", tier: "Endgame", name: "RNG Survivor", gems: 18000, luck: 4, check: () => state.pets.filter((pet) => pet.rarity === "mythic").length >= 10 && state.pets.length >= 150 },
+      { id: "comboGod", tier: "Endgame", name: "Combo God", gems: 24000, luck: 2, check: () => (state.maxComboChain || 0) >= 5000 }
+    ];
+
+    const seasonApi = {
+      getLeaderboard: "/leaderboard",
+      saveScore: "/saveScore"
+    };
+
+    const CONTENT = {
+      zones,
+      buildings: buildingConfigs,
+      upgrades: upgradeConfigs,
+      petNamesByZone,
+      rarities,
+      skills: skillTree,
+      researches: researchConfigs,
+      auras: auraConfigs,
+      relicPool,
+      dungeons: dungeonConfigs,
+      quests: questTemplates
+    };
+
+    const economyConfig = {
+      costExponentMin: 1.12,
+      costExponentMax: 1.18,
+      rewardAdjustmentMin: 0.92,
+      rewardAdjustmentMax: 1.08,
+      costAdjustmentMin: 0.98,
+      costAdjustmentMax: 1.08,
+      offlineCapSeconds: 60 * 60 * 4
+    };
+
+    const eventConfigs = [
+      { id: "coinRain", label: "Coin Rain", duration: 15, rewardClickMultiplier: 1.35, rewardCpsMultiplier: 1.08, glow: "rgba(255,210,110,0.22)", scheduledWeight: 1 },
+      { id: "bossRush", label: "Boss Rush", duration: 18, bossSpawn: true, glow: "rgba(255,126,155,0.16)", scheduledWeight: 0.6 },
+      { id: "timeWarp2", label: "Time Warp x2", duration: 14, speedMultiplier: 2, rewardClickMultiplier: 1.05, glow: "rgba(102,216,255,0.16)", scheduledWeight: 0.9 },
+      { id: "timeWarp5", label: "Time Warp x5", duration: 6, speedMultiplier: 5, rewardCpsMultiplier: 0.7, glow: "rgba(176,144,255,0.22)", scheduledWeight: 0.2 },
+      { id: "doubleGain", label: "Double Gain", duration: 12, rewardClickMultiplier: 1.6, rewardCpsMultiplier: 1.6, glow: "rgba(125,240,178,0.18)", scheduledWeight: 0.55 },
+      { id: "luckyDrop", label: "Lucky Drop", duration: 16, relicDropMultiplier: 2.2, gemDropMultiplier: 1.8, glow: "rgba(255,207,107,0.2)", scheduledWeight: 0.45 }
+    ];
+
+    const defaultState = {
+      playerName: "Player",
+      activeTab: "upgrades",
+      coins: 0,
+      totalEarned: 0,
+      totalClicks: 0,
+      totalCrits: 0,
+      gems: 0,
+      rebirths: 0,
+      autoRebirthEnabled: false,
+      investmentProfit: 0,
+      maxComboChain: 0,
+      skillPoints: 0,
+      permanentMultiplier: 1,
+      achievements: { clickTier: 0, coinTier: 0 },
+      upgrades: { clickPower: 0, multiplier: 0, mutation: 0, critical: 0, combo: 0 },
+      buildings: { cursor: 0, mine: 0, lab: 0, reactor: 0 },
+      mutations: { clickPower: 0, multiplier: 0, mutation: 0, critical: 0, combo: 0, cursor: 0, mine: 0, lab: 0, reactor: 0 },
+      zoneId: "meadow",
+      zoneProgress: { meadow: 0, forge: 0, rift: 0, crown: 0 },
+      pets: [],
+      equippedPets: [],
+      lastPetId: 0,
+      skillLevels: { clickMastery: 0, cpsMastery: 0, petBond: 0, critMastery: 0, expeditionLore: 0, researchLore: 0 },
+      relics: [],
+      expedition: null,
+      dungeon: null,
+      season: { current: 1, leaderboard: [], resets: 0 },
+      researches: {},
+      auraState: {},
+      auraAutoEnabled: true,
+      utilityViewIndex: 0,
+      sideDeckView: "quests",
+      investment: null,
+      quests: [],
+      nextQuestResetAt: Date.now() + DAILY_QUEST_RESET_MS,
+      unlockedTitles: [],
+      currentTitle: "",
+      activeEvents: [],
+      eventManager: {
+        nextRollAt: 0,
+        guaranteedAt: Date.now() + 120000
+      },
+      boss: null,
+      lootBoxReadyAt: 0,
+      timeWarpUntil: 0,
+      skins: { owned: ["cyan"], current: "cyan" },
+      premiumShop: { critSkinBought: false, gemBoostBought: 0 },
+      economy: {
+        rewardMultiplier: 1,
+        costMultiplier: 1,
+        adaptiveExponent: 1.15,
+        lastAdjustedAt: 0,
+        metrics: {
+          minuteCoins: [],
+          upgradePurchases: [],
+          rebirths: [],
+          progressSnapshots: []
+        }
+      },
+      lastLoginAt: Date.now(),
+      saveVersion: SAVE_VERSION,
+      adminEmail: "",
+      debugUnlocked: false,
+      lastTick: Date.now(),
+      lastSave: Date.now()
+    };
+
+    const state = loadGame();
+
+    const el = {
+      coinsText: document.getElementById("coinsText"),
+      cpcText: document.getElementById("cpcText"),
+      cpsText: document.getElementById("cpsText"),
+      multiplierText: document.getElementById("multiplierText"),
+      clicksText: document.getElementById("clicksText"),
+      gemsText: document.getElementById("gemsText"),
+      topPills: document.getElementById("topPills"),
+      clickButton: document.getElementById("clickButton"),
+      clickLabel: document.getElementById("clickLabel"),
+      clickSubline: document.getElementById("clickSubline"),
+      chargeFill: document.getElementById("chargeFill"),
+      heroArea: document.getElementById("heroArea"),
+      bossState: document.getElementById("bossState"),
+      bossDesc: document.getElementById("bossDesc"),
+      bossHpBar: document.getElementById("bossHpBar"),
+      bossHpText: document.getElementById("bossHpText"),
+      bossTimerText: document.getElementById("bossTimerText"),
+      bossButton: document.getElementById("bossButton"),
+      eventState: document.getElementById("eventState"),
+      eventDesc: document.getElementById("eventDesc"),
+      eventBar: document.getElementById("eventBar"),
+      eventTimerText: document.getElementById("eventTimerText"),
+      comboText: document.getElementById("comboText"),
+      questList: document.getElementById("questList"),
+      questProgressText: document.getElementById("questProgressText"),
+      eventForecastTitle: document.getElementById("eventForecastTitle"),
+      eventForecastText: document.getElementById("eventForecastText"),
+      eventForecastTimer: document.getElementById("eventForecastTimer"),
+      lootBoxTimer: document.getElementById("lootBoxTimer"),
+      lootBoxButton: document.getElementById("lootBoxButton"),
+      investmentState: document.getElementById("investmentState"),
+      investmentButton: document.getElementById("investmentButton"),
+      utilityTitle: document.getElementById("utilityTitle"),
+      utilityDesc: document.getElementById("utilityDesc"),
+      utilityContent: document.getElementById("utilityContent"),
+      utilityPrevButton: document.getElementById("utilityPrevButton"),
+      utilityNextButton: document.getElementById("utilityNextButton"),
+      utilityIndexText: document.getElementById("utilityIndexText"),
+      tabButtons: document.getElementById("tabButtons"),
+      tabUpgrades: document.getElementById("tab-upgrades"),
+      tabPets: document.getElementById("tab-pets"),
+      tabZones: document.getElementById("tab-zones"),
+      tabRebirth: document.getElementById("tab-rebirth"),
+      tabSkills: document.getElementById("tab-skills"),
+      tabRelics: document.getElementById("tab-relics"),
+      tabShop: document.getElementById("tab-shop"),
+      tooltip: document.getElementById("tooltip"),
+      popupStack: document.getElementById("popupStack"),
+      gachaModal: document.getElementById("gachaModal"),
+      eggVisual: document.getElementById("eggVisual"),
+      gachaTitle: document.getElementById("gachaTitle"),
+      gachaSubtitle: document.getElementById("gachaSubtitle"),
+      gachaSkipButton: document.getElementById("gachaSkipButton"),
+      gachaCloseButton: document.getElementById("gachaCloseButton"),
+      screenFx: document.getElementById("screenFx"),
+      screenGlow: document.getElementById("screenGlow"),
+      devPanel: document.getElementById("devPanel"),
+      devCloseButton: document.getElementById("devCloseButton"),
+      devAddCoins: document.getElementById("devAddCoins"),
+      devAddGems: document.getElementById("devAddGems"),
+      devSpawnPet: document.getElementById("devSpawnPet"),
+      devRebirth: document.getElementById("devRebirth"),
+      devEvent: document.getElementById("devEvent"),
+      devReset: document.getElementById("devReset")
+    };
+
+    let saveTimer = null;
+    let audioContext = null;
+    let currentGachaQueue = [];
+    let gachaSkipping = false;
+    let burstCharge = 0;
+    let burstReadyUntil = 0;
+    let petInventoryScrollTop = 0;
+    let pageScrollTop = 0;
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return createFreshState();
+        const parsed = JSON.parse(raw);
+        return sanitizeState(parsed);
+      } catch (error) {
+        console.warn("Load failed", error);
+        return createFreshState();
+      }
+    }
+
+    function createFreshState() {
+      const fresh = JSON.parse(JSON.stringify(defaultState));
+      fresh.quests = createQuests();
+      resetResearchState(fresh);
+      resetAuraState(fresh);
+      return fresh;
+    }
+
+    function sanitizeState(parsed) {
+      const safe = createFreshState();
+      Object.assign(safe, parsed);
+      safe.upgrades = { ...defaultState.upgrades, ...(parsed.upgrades || {}) };
+      safe.buildings = { ...defaultState.buildings, ...(parsed.buildings || {}) };
+      safe.mutations = { ...defaultState.mutations, ...(parsed.mutations || {}) };
+      safe.zoneProgress = { ...defaultState.zoneProgress, ...(parsed.zoneProgress || {}) };
+      safe.skillLevels = { ...defaultState.skillLevels, ...(parsed.skillLevels || {}) };
+      safe.season = { ...defaultState.season, ...(parsed.season || {}) };
+      safe.skins = { ...defaultState.skins, ...(parsed.skins || {}) };
+      safe.premiumShop = { ...defaultState.premiumShop, ...(parsed.premiumShop || {}) };
+      safe.pets = Array.isArray(parsed.pets) ? parsed.pets : [];
+      safe.equippedPets = Array.isArray(parsed.equippedPets) ? parsed.equippedPets : [];
+      safe.relics = Array.isArray(parsed.relics) ? parsed.relics : [];
+      safe.quests = Array.isArray(parsed.quests) && parsed.quests.length ? parsed.quests : createQuests();
+      safe.nextQuestResetAt = Number(parsed.nextQuestResetAt) || (Date.now() + DAILY_QUEST_RESET_MS);
+      safe.totalCrits = clampPositive(parsed.totalCrits);
+      safe.autoRebirthEnabled = !!parsed.autoRebirthEnabled;
+      safe.investmentProfit = clampPositive(parsed.investmentProfit);
+      safe.maxComboChain = clampPositive(parsed.maxComboChain);
+      safe.unlockedTitles = Array.isArray(parsed.unlockedTitles) ? parsed.unlockedTitles : [];
+      safe.currentTitle = typeof parsed.currentTitle === "string" ? parsed.currentTitle : "";
+      safe.researches = parsed.researches || {};
+      safe.auraState = parsed.auraState || {};
+      safe.utilityViewIndex = clampNumber(parsed.utilityViewIndex, 0, 2);
+      safe.activeEvents = Array.isArray(parsed.activeEvents) ? parsed.activeEvents : [];
+      safe.eventManager = { ...defaultState.eventManager, ...(parsed.eventManager || {}) };
+      safe.economy = {
+        ...defaultState.economy,
+        ...(parsed.economy || {}),
+        metrics: {
+          ...defaultState.economy.metrics,
+          ...((parsed.economy && parsed.economy.metrics) || {})
+        }
+      };
+      resetResearchState(safe);
+      resetAuraState(safe);
+      if (!zones.some((zone) => zone.id === safe.zoneId)) safe.zoneId = "meadow";
+      safe.rebirths = clampNumber(safe.rebirths, 0, MAX_REBIRTHS);
+      safe.coins = clampPositive(safe.coins);
+      safe.totalEarned = clampPositive(safe.totalEarned);
+      safe.totalClicks = clampPositive(safe.totalClicks);
+      safe.gems = clampPositive(safe.gems);
+      safe.permanentMultiplier = 1;
+      safe.saveVersion = SAVE_VERSION;
+      normalizeBrokenSave(safe, parsed);
+      safe.lastTick = Number(parsed.lastTick) || Date.now();
+      return safe;
+    }
+
+    function normalizeBrokenSave(targetState, parsed) {
+      targetState.permanentMultiplier = 1;
+      if (!Number.isFinite(Number(targetState.coins))) targetState.coins = 0;
+      if (!Number.isFinite(Number(targetState.totalEarned))) targetState.totalEarned = 0;
+      if (!Number.isFinite(Number(targetState.gems))) targetState.gems = 0;
+    }
+
+    function resetResearchState(target) {
+      researchConfigs.forEach((research) => {
+        target.researches[research.id] = {
+          level: target.researches[research.id]?.level || 0,
+          endsAt: target.researches[research.id]?.endsAt || 0
+        };
+      });
+    }
+
+    function resetAuraState(target) {
+      auraConfigs.forEach((aura) => {
+        target.auraState[aura.id] = {
+          activeUntil: target.auraState[aura.id]?.activeUntil || 0,
+          cooldownUntil: target.auraState[aura.id]?.cooldownUntil || 0
+        };
+      });
+    }
+
+    function clampPositive(value) {
+      return Math.max(0, Number(value) || 0);
+    }
+
+    function clampNumber(value, min, max) {
+      return Math.min(max, Math.max(min, Number(value) || 0));
+    }
+
+    function formatNumber(value) {
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) return "0";
+      const num = Math.max(0, parsed);
+      if (num < 1000) return num.toLocaleString("en-US", { maximumFractionDigits: 2 });
+      const suffixes = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+      let scaled = num;
+      let index = -1;
+      while (scaled >= 1000 && index < suffixes.length - 1) {
+        scaled /= 1000;
+        index += 1;
+      }
+      const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2;
+      return `${scaled.toFixed(digits)}${suffixes[index]}`;
+    }
+
+    function formatDuration(seconds) {
+      const safe = Math.max(0, Math.floor(seconds));
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      if (m > 0) return `${m}m ${s}s`;
+      return `${s}s`;
+    }
+
+    function safeValue(value) {
+      if (!Number.isFinite(value)) return 0;
+      return Math.min(1e300, Math.max(0, value));
+    }
+
+    function applySoftCap(value, threshold) {
+      const safe = safeValue(value);
+      if (safe <= threshold) return safe;
+      return threshold * (1 + Math.log10(safe / threshold + 1));
+    }
+
+    function recordMetric(key, value) {
+      const list = state.economy.metrics[key];
+      if (!Array.isArray(list)) return;
+      list.push({ at: now(), value });
+      while (list.length && now() - list[0].at > 10 * 60 * 1000) {
+        list.shift();
+      }
+    }
+
+    function getMetricRate(key, msWindow) {
+      const list = state.economy.metrics[key] || [];
+      const cutoff = now() - msWindow;
+      const filtered = list.filter((entry) => entry.at >= cutoff);
+      if (!filtered.length) return 0;
+      return filtered.reduce((sum, entry) => sum + entry.value, 0) / (msWindow / 60000);
+    }
+
+    function getActiveEvents() {
+      return state.activeEvents.filter((event) => event.endsAt > now());
+    }
+
+    function triggerScreenShake() {
+      el.screenFx.classList.remove("shake");
+      void el.screenFx.offsetWidth;
+      el.screenFx.classList.add("shake");
+    }
+
+    function pulseGlow(color) {
+      el.screenGlow.style.background = `radial-gradient(circle at center, ${color}, transparent 55%)`;
+      el.screenGlow.classList.add("active");
+      setTimeout(() => el.screenGlow.classList.remove("active"), 260);
+    }
+
+    function rebalanceEconomy() {
+      if (now() - state.economy.lastAdjustedAt < 5000) return;
+      state.economy.lastAdjustedAt = now();
+      const minuteCoins = getMetricRate("minuteCoins", 5 * 60 * 1000);
+      const minuteUpgrades = getMetricRate("upgradePurchases", 5 * 60 * 1000);
+      const minuteRebirths = getMetricRate("rebirths", 10 * 60 * 1000);
+      const progression = getMetricRate("progressSnapshots", 5 * 60 * 1000);
+      const stage = state.rebirths < 10 ? "early" : state.rebirths < 120 ? "mid" : "late";
+      const targets = {
+        early: { coins: 60000, upgrades: 8, rebirths: 0.15, progress: 3500 },
+        mid: { coins: 18000000, upgrades: 4, rebirths: 0.07, progress: 12000 },
+        late: { coins: 8000000000, upgrades: 1.5, rebirths: 0.03, progress: 40000 }
+      }[stage];
+
+      let speedScore = 0;
+      speedScore += targets.coins ? (minuteCoins - targets.coins) / targets.coins : 0;
+      speedScore += targets.upgrades ? (minuteUpgrades - targets.upgrades) / targets.upgrades : 0;
+      speedScore += targets.rebirths ? (minuteRebirths - targets.rebirths) / Math.max(0.01, targets.rebirths) : 0;
+      speedScore += targets.progress ? (progression - targets.progress) / targets.progress : 0;
+      speedScore /= 4;
+
+      const tooFast = speedScore > 0.12;
+      const tooSlow = speedScore < -0.12;
+      const adjustment = clampNumber(Math.abs(speedScore) * 0.008, 0.005, 0.02);
+
+      if (tooFast) {
+        state.economy.costMultiplier = clampNumber(state.economy.costMultiplier * (1 + adjustment), economyConfig.costAdjustmentMin, economyConfig.costAdjustmentMax);
+        state.economy.rewardMultiplier = clampNumber(state.economy.rewardMultiplier * (1 - adjustment * 0.55), economyConfig.rewardAdjustmentMin, economyConfig.rewardAdjustmentMax);
+      } else if (tooSlow) {
+        state.economy.costMultiplier = clampNumber(state.economy.costMultiplier * (1 - adjustment * 0.6), economyConfig.costAdjustmentMin, economyConfig.costAdjustmentMax);
+        state.economy.rewardMultiplier = clampNumber(state.economy.rewardMultiplier * (1 + adjustment * 0.6), economyConfig.rewardAdjustmentMin, economyConfig.rewardAdjustmentMax);
+      } else {
+        state.economy.costMultiplier = state.economy.costMultiplier + (1 - state.economy.costMultiplier) * 0.04;
+        state.economy.rewardMultiplier = state.economy.rewardMultiplier + (1 - state.economy.rewardMultiplier) * 0.04;
+      }
+
+      const normalized = clampNumber((speedScore + 1) / 2, 0, 1);
+      state.economy.adaptiveExponent = economyConfig.costExponentMin + (economyConfig.costExponentMax - economyConfig.costExponentMin) * normalized;
+    }
+
+    function maybeScheduleEvent(force = false) {
+      const manager = state.eventManager;
+      if (!force && manager.nextRollAt > now()) return;
+      manager.nextRollAt = now() + 35000 + Math.random() * 45000;
+      const shouldForce = manager.guaranteedAt <= now();
+      if (!force && !shouldForce && Math.random() > 0.35) return;
+      const pool = eventConfigs.slice().sort((a, b) => b.scheduledWeight - a.scheduledWeight);
+      const pick = pool[Math.floor(Math.random() * Math.min(3, pool.length))];
+      activateEvent(pick.id);
+      manager.guaranteedAt = now() + 120000 + Math.random() * 90000;
+    }
+
+    function activateEvent(id) {
+      const config = eventConfigs.find((event) => event.id === id);
+      if (!config) return;
+      const event = { ...config, uid: `${config.id}-${now()}-${Math.random()}`, endsAt: now() + config.duration * 1000 };
+      state.activeEvents.push(event);
+      if (config.glow) pulseGlow(config.glow);
+      if (config.id === "bossRush") {
+        triggerScreenShake();
+      }
+      addPopup("Event", `${config.label} started`);
+    }
+
+    function resolveEvents() {
+      state.activeEvents = state.activeEvents.filter((event) => event.endsAt > now());
+    }
+
+    function now() {
+      return Date.now();
+    }
+
+    function queueSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(saveGame, 200);
+    }
+
+    function saveGame() {
+      state.saveVersion = SAVE_VERSION;
+      state.permanentMultiplier = 1;
+      state.lastSave = now();
+      state.lastLoginAt = now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function createQuests() {
+      return questTemplates.map((template, index) => ({
+        id: `${template.id}-${index}-${Math.floor(Math.random() * 100000)}`,
+        type: template.type,
+        goal: template.goal,
+        rewardCoins: template.rewardCoins,
+        rewardGems: template.rewardGems,
+        text: template.text,
+        claimed: false,
+        claimedAt: 0
+      }));
+    }
+
+    function resolveDailyQuests() {
+      if (state.nextQuestResetAt > now()) return;
+      state.quests = createQuests();
+      state.nextQuestResetAt = now() + DAILY_QUEST_RESET_MS;
+      addPopup("Daily Quests", "Daily quests refreshed.");
+    }
+
+    function getZone() {
+      return zones.find((zone) => zone.id === state.zoneId) || zones[0];
+    }
+
+    function getZoneBonus(zoneId = state.zoneId) {
+      const zone = zones.find((entry) => entry.id === zoneId) || zones[0];
+      const progress = state.zoneProgress[zone.id] || 0;
+      return applySoftCap(zone.baseMultiplier + progress * zone.progressFactor, zone.baseMultiplier * 12);
+    }
+
+    function getBuildingCost(id) {
+      const config = buildingConfigs.find((item) => item.id === id);
+      const level = state.buildings[id] || 0;
+      const scaled = config.baseCost * Math.pow(state.economy.adaptiveExponent, level);
+      return Math.floor(applySoftCap(scaled * state.economy.costMultiplier, config.baseCost * 1e12));
+    }
+
+    function getUpgradeCost(id) {
+      const config = upgradeConfigs.find((item) => item.id === id);
+      const level = state.upgrades[id] || 0;
+      const scaled = config.baseCost * Math.pow(state.economy.adaptiveExponent, level);
+      return Math.floor(applySoftCap(scaled * state.economy.costMultiplier, config.baseCost * 1e12));
+    }
+
+    function getSkillBonus(id) {
+      const config = skillTree.find((skill) => skill.id === id);
+      return (state.skillLevels[id] || 0) * config.effect;
+    }
+
+    function getResearchBonus(type) {
+      return researchConfigs
+        .filter((research) => research.bonusType === type)
+        .reduce((sum, research) => sum + (state.researches[research.id]?.level || 0) * research.effect, 0);
+    }
+
+    function getRelicTotals() {
+      const totals = { crit: 0, cpsBurst: 0, combo: 0, gems: 0 };
+      state.relics.forEach((relic) => {
+        totals[relic.effectType] = (totals[relic.effectType] || 0) + relic.effect;
+      });
+      return totals;
+    }
+
+    function getUnlockedTitleConfigs() {
+      return titleConfigs.filter((title) => state.unlockedTitles.includes(title.id));
+    }
+
+    function getLuckStat() {
+      const titleLuck = getUnlockedTitleConfigs().reduce((sum, title) => sum + (title.luck || 0), 0);
+      const petLuck = state.equippedPets
+        .map((id) => state.pets.find((pet) => pet.id === id))
+        .filter(Boolean)
+        .reduce((sum, pet) => {
+          const rarityBonus = { common: 0, rare: 0.15, epic: 0.35, legendary: 0.7, mythic: 1.4 }[pet.rarity] || 0;
+          return sum + rarityBonus;
+        }, 0);
+      return +(titleLuck + petLuck).toFixed(2);
+    }
+
+    function getGemGainMultiplier() {
+      return 1 + Math.min(1.5, getLuckStat() * 0.04 + getRelicTotals().gems);
+    }
+
+    function awardGems(amount) {
+      const safe = Math.max(0, Math.floor(amount * getGemGainMultiplier()));
+      state.gems += safe;
+      return safe;
+    }
+
+    function updateTitles() {
+      let unlockedNew = false;
+      titleConfigs.forEach((title) => {
+        if (!state.unlockedTitles.includes(title.id) && title.check()) {
+          state.unlockedTitles.push(title.id);
+          if (title.gems > 0) awardGems(title.gems);
+          unlockedNew = true;
+        }
+      });
+      const highest = [...getUnlockedTitleConfigs()].sort((a, b) => {
+        const tierScore = { Beginner: 1, Midgame: 2, Endgame: 3 };
+        return tierScore[b.tier] - tierScore[a.tier];
+      })[0];
+      state.currentTitle = highest?.name || "";
+      return unlockedNew;
+    }
+
+    function getPetBonusTotals() {
+      const totals = { click: 0, cps: 0, multiplier: 1 };
+      const petScale = 1 + getSkillBonus("petBond");
+      state.equippedPets.map((id) => state.pets.find((pet) => pet.id === id)).filter(Boolean).forEach((pet) => {
+        if (pet.bonusType === "multiplier") totals.multiplier *= 1 + (pet.bonusValue * petScale) / 100;
+        if (pet.bonusType === "click") totals.click += pet.bonusValue * petScale;
+        if (pet.bonusType === "cps") totals.cps += pet.bonusValue * petScale;
+      });
+      return totals;
+    }
+
+    function getActiveAuraMultiplier(type) {
+      const t = now();
+      for (const config of auraConfigs) {
+        const aura = state.auraState[config.id];
+        if (aura.activeUntil > t && config.effectType === type) return config.effect;
+      }
+      return 1;
+    }
+
+    function getTimeWarpMultiplier() {
+      return getActiveEvents().reduce((multi, event) => multi * (event.speedMultiplier || 1), 1);
+    }
+
+    function getComboState() {
+      const baseDuration = 2200 + state.upgrades.combo * 180;
+      const relicBonus = 1 + getRelicTotals().combo;
+      return {
+        duration: baseDuration * relicBonus,
+        hitsPerStage: Math.max(6, 10 - Math.floor(state.upgrades.combo / 2)),
+        multiplier: 1 + comboState.stage * 0.5
+      };
+    }
+
+    const comboState = {
+      lastClickAt: 0,
+      stacks: 0,
+      stage: 0,
+      chainCount: 0
+    };
+
+    function getCriticalProfile() {
+      const critChance = 0.04 + state.upgrades.critical * 0.01 + getSkillBonus("critMastery") + getRelicTotals().crit + getLuckStat() * 0.002;
+      const maxTier = 5 + state.upgrades.critical + Math.floor(state.rebirths / 50);
+      return { chance: Math.min(0.65, critChance), maxMultiplier: Math.min(100, 5 + maxTier * 5) };
+    }
+
+    function getRebirthMultiplier() {
+      const rebirths = state.rebirths;
+      const linear = 1 + rebirths * 0.85;
+      const momentum = rebirths > 10 ? Math.pow(rebirths - 9, 1.18) * 0.28 : 0;
+      const lateBonus = rebirths > 100 ? Math.log10(rebirths - 99 + 1) * 180 : 0;
+      return applySoftCap(linear + momentum + lateBonus, 5000);
+    }
+
+    function getGlobalMultiplier() {
+      const petTotals = getPetBonusTotals();
+      const base = (1 + state.upgrades.multiplier) * getRebirthMultiplier() * getZoneBonus() * petTotals.multiplier;
+      const research = 1 + getResearchBonus("multiplier");
+      const shopBonus = 1 + state.premiumShop.gemBoostBought * 0.05;
+      return applySoftCap(base * research * shopBonus, 1e8);
+    }
+
+    function getCoinsPerClick() {
+      const petTotals = getPetBonusTotals();
+      const clickSkill = 1 + getSkillBonus("clickMastery");
+      const research = 1 + getResearchBonus("click");
+      const focusAura = getActiveAuraMultiplier("click");
+      const combo = getComboState().multiplier;
+      const eventBoost = getActiveEvents().reduce((multi, event) => multi * (event.rewardClickMultiplier || 1), 1);
+      return applySoftCap((1 + state.upgrades.clickPower + petTotals.click) * getGlobalMultiplier() * clickSkill * research * focusAura * combo * eventBoost * state.economy.rewardMultiplier, 1e18);
+    }
+
+    function getCoinsPerSecond() {
+      const petTotals = getPetBonusTotals();
+      const cpsSkill = 1 + getSkillBonus("cpsMastery");
+      const research = 1 + getResearchBonus("cps");
+      const overdriveAura = getActiveAuraMultiplier("cps");
+      const relicBurst = 1 + getRelicTotals().cpsBurst;
+      const buildings = buildingConfigs.reduce((sum, config) => {
+        const mutation = 1 + (state.mutations[config.id] || 0) * 0.08;
+        return sum + config.cps * (state.buildings[config.id] || 0) * mutation;
+      }, 0);
+      const eventBoost = getActiveEvents().reduce((multi, event) => multi * (event.rewardCpsMultiplier || 1), 1);
+      return applySoftCap((buildings + petTotals.cps) * getGlobalMultiplier() * cpsSkill * research * overdriveAura * relicBurst * eventBoost * state.economy.rewardMultiplier, 1e18);
+    }
+
+    function getRebirthCost() {
+      return Math.floor(applySoftCap(REBIRTH_BASE_COST * Math.pow(REBIRTH_SCALE, state.rebirths), 1e24));
+    }
+
+    function getEggCost(amount = 1) {
+      const zone = getZone();
+      const zoneOwned = state.pets.filter((pet) => pet.zoneId === zone.id).length;
+      let total = 0;
+      for (let i = 0; i < amount; i += 1) {
+        total += Math.floor(applySoftCap(zone.eggBase * Math.pow(state.economy.adaptiveExponent, zoneOwned + i), zone.eggBase * 1e10));
+      }
+      return total;
+    }
+
+    function getQuestProgress(quest) {
+      if (quest.type === "clicks") return state.totalClicks;
+      if (quest.type === "coins") return state.totalEarned;
+      if (quest.type === "pets") return state.pets.length;
+      return 0;
+    }
+
+    function addCoins(amount) {
+      const safe = safeValue(amount);
+      state.coins += safe;
+      state.totalEarned += safe;
+      recordMetric("minuteCoins", safe);
+    }
+
+    function spendCoins(amount) {
+      if (state.coins < amount) return false;
+      state.coins -= amount;
+      return true;
+    }
+
+    function addPopup(title, text) {
+      return;
+    }
+
+    function showFloat(text, x, y, color = "var(--amber)") {
+      const node = document.createElement("div");
+      node.className = "floating-text";
+      node.textContent = text;
+      node.style.left = `${x}px`;
+      node.style.top = `${y}px`;
+      node.style.color = color;
+      el.heroArea.appendChild(node);
+      setTimeout(() => node.remove(), 900);
+    }
+
+    function playClickSound(freq = 700) {
+      try {
+        audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "triangle";
+        oscillator.frequency.value = freq;
+        gain.gain.value = 0.02;
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        const t = audioContext.currentTime;
+        oscillator.start(t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+        oscillator.stop(t + 0.06);
+      } catch (error) {
+      }
+    }
+
+    function maybeMutate(id) {
+      const chance = 0.06 + state.upgrades.mutation * 0.02 + (state.mutations.mutation || 0) * 0.01;
+      if (Math.random() < chance) {
+        state.mutations[id] = (state.mutations[id] || 0) + 1;
+        addPopup("Mutation!", `${id} 강화가 변이되어 추가 효율을 얻었습니다.`);
+      }
+    }
+
+    function renderClickStage() {
+      const activeEvents = getActiveEvents();
+      const bossActive = !!state.boss;
+      const comboStacks = comboState.chainCount;
+      const comboMultiplier = getComboState().multiplier;
+      let label = "VOID TAP";
+      let subline = "Keep the rhythm to stack combo power";
+
+      if (bossActive) {
+        label = "BREAK CORE";
+        subline = "Boss armor is vulnerable";
+      } else if (comboMultiplier >= 2.5) {
+        label = "OVERDRIVE";
+        subline = "Maximum combo boost active";
+      } else if (comboMultiplier >= 2) {
+        label = "CHAIN FEVER";
+        subline = `Combo x${comboMultiplier.toFixed(1)} running`;
+      } else if (activeEvents.length) {
+        label = activeEvents[0].label.toUpperCase();
+        subline = "Event energy is flowing";
+      } else if (state.rebirths >= 25) {
+        label = "RIFT HARVEST";
+        subline = "Late-game energy is building";
+      }
+
+      el.clickLabel.textContent = label;
+      el.clickSubline.textContent = subline;
+      const progress = Math.min(100, ((comboStacks % getComboState().hitsPerStage) / getComboState().hitsPerStage) * 100);
+      el.chargeFill.style.width = `${Math.max(0, Math.min(100, progress))}%`;
+      el.chargeFill.classList.toggle("ready", comboMultiplier >= 2.5);
+    }
+
+    function handleClick(event) {
+      const rect = el.heroArea.getBoundingClientRect();
+      const crit = rollCritical();
+      const gain = getCoinsPerClick() * crit.multiplier;
+      addCoins(gain);
+      state.totalClicks += 1;
+      updateCombo();
+      progressZone(1);
+      processBossDamage(gain * 0.18 + 1);
+      maybeDropRelic(0.004);
+      updateQuests();
+      playClickSound(crit.multiplier > 1 ? 900 : 700);
+      el.clickButton.classList.add("active");
+      setTimeout(() => el.clickButton.classList.remove("active"), 120);
+      const x = event ? event.clientX - rect.left : rect.width / 2;
+      const y = event ? event.clientY - rect.top : rect.height / 2;
+      showFloat(`+${formatNumber(gain)}`, x, y, crit.multiplier > 1 ? "var(--red)" : "var(--amber)");
+      if (crit.multiplier >= 25) triggerScreenShake();
+      queueSave();
+      render();
+    }
+
+    function rollCritical() {
+      const profile = getCriticalProfile();
+      if (Math.random() > profile.chance) return { multiplier: 1, label: "" };
+      state.totalCrits += 1;
+      const tier = Math.floor(Math.random() * Math.max(1, profile.maxMultiplier / 5)) + 1;
+      const multiplier = Math.min(profile.maxMultiplier, tier * 5);
+      return { multiplier, label: `CRIT x${multiplier}` };
+    }
+
+    function updateCombo() {
+      const t = now();
+      const combo = getComboState();
+      if (t - comboState.lastClickAt <= combo.duration) comboState.chainCount += 1;
+      else comboState.chainCount = 1;
+      comboState.stage = Math.min(3, Math.floor(comboState.chainCount / combo.hitsPerStage));
+      comboState.stacks = comboState.chainCount;
+      comboState.lastClickAt = t;
+      state.maxComboChain = Math.max(state.maxComboChain || 0, comboState.chainCount);
+    }
+
+    function decayCombo() {
+      if (!comboState.lastClickAt) return;
+      if (now() - comboState.lastClickAt > getComboState().duration) {
+        comboState.stacks = 0;
+        comboState.stage = 0;
+        comboState.chainCount = 0;
+      }
+    }
+
+    function progressZone(intensity) {
+      const zone = getZone();
+      const add = (0.6 + Math.log10(Math.max(10, state.totalEarned + 10)) * 0.25) * intensity;
+      state.zoneProgress[zone.id] = (state.zoneProgress[zone.id] || 0) + add;
+      recordMetric("progressSnapshots", add);
+    }
+
+    function buyUpgrade(id) {
+      const config = upgradeConfigs.find((item) => item.id === id);
+      if (state.totalEarned < config.unlockAt) return;
+      const cost = getUpgradeCost(id);
+      if (!spendCoins(cost)) return;
+      state.upgrades[id] += 1;
+      maybeMutate(id);
+      recordMetric("upgradePurchases", 1);
+      queueSave();
+      render();
+    }
+
+    function buyBuilding(id) {
+      const config = buildingConfigs.find((item) => item.id === id);
+      if (state.totalEarned < config.unlockAt) return;
+      const cost = getBuildingCost(id);
+      if (!spendCoins(cost)) return;
+      state.buildings[id] += 1;
+      maybeMutate(id);
+      recordMetric("upgradePurchases", 1);
+      queueSave();
+      render();
+    }
+
+    function tryRebirth() {
+      const cost = getRebirthCost();
+      if (state.coins < cost || state.rebirths >= MAX_REBIRTHS) return;
+      state.rebirths += 1;
+      recordMetric("rebirths", 1);
+      state.skillPoints += 1;
+      if (state.rebirths % 5 === 0) {
+        const milestoneIndex = state.rebirths / 5;
+        awardGems(Math.floor(2 * Math.pow(milestoneIndex, 1.5)));
+      }
+      state.coins = 0;
+      state.upgrades = JSON.parse(JSON.stringify(defaultState.upgrades));
+      state.buildings = JSON.parse(JSON.stringify(defaultState.buildings));
+      state.mutations = JSON.parse(JSON.stringify(defaultState.mutations));
+      state.zoneProgress = JSON.parse(JSON.stringify(defaultState.zoneProgress));
+      state.zoneId = highestUnlockedZone().id;
+      comboState.stacks = 0;
+      comboState.stage = 0;
+      comboState.chainCount = 0;
+      addPopup("Rebirth", `환생 보너스가 x${formatNumber(getRebirthMultiplier())}로 상승했습니다.`);
+      triggerScreenShake();
+      queueSave();
+      render();
+    }
+
+    function maybeAutoRebirth() {
+      if (!state.autoRebirthEnabled) return;
+      if (state.rebirths >= MAX_REBIRTHS) {
+        state.autoRebirthEnabled = false;
+        return;
+      }
+      if (state.coins >= getRebirthCost()) {
+        tryRebirth();
+      }
+    }
+
+    function highestUnlockedZone() {
+      return zones.filter((zone) => state.rebirths >= zone.unlockRebirth).at(-1) || zones[0];
+    }
+
+    function selectZone(id) {
+      const zone = zones.find((entry) => entry.id === id);
+      if (!zone || state.rebirths < zone.unlockRebirth) return;
+      state.zoneId = id;
+      queueSave();
+      render();
+    }
+
+    function rollRarity() {
+      const luck = getLuckStat();
+      const weights = {
+        common: Math.max(0.2, 0.6 - luck * 0.012),
+        rare: 0.25 + luck * 0.006,
+        epic: 0.1 + luck * 0.004,
+        legendary: 0.04 + luck * 0.0015,
+        mythic: 0.01 + luck * 0.0005
+      };
+      const total = Object.values(weights).reduce((sum, value) => sum + value, 0);
+      const roll = Math.random();
+      let cursor = 0;
+      for (const rarity of rarities) {
+        cursor += weights[rarity.id] / total;
+        if (roll <= cursor) return rarity;
+      }
+      return rarities[0];
+    }
+
+    function createPet() {
+      const zone = getZone();
+      const zoneIndex = zones.findIndex((entry) => entry.id === zone.id) + 1;
+      const rarity = rollRarity();
+      const ownedInZone = state.pets.filter((pet) => pet.zoneId === zone.id).length;
+      const name = petNamesByZone[zone.id][ownedInZone % 6];
+      const bonusTypes = ["click", "cps", "multiplier"];
+      const bonusType = bonusTypes[ownedInZone % bonusTypes.length];
+      const base = zoneIndex * rarity.multi * 1.5;
+      const bonusValue = bonusType === "multiplier" ? +(base * 2.7).toFixed(2) : +(base * 1.8).toFixed(2);
+      state.lastPetId += 1;
+      return { id: `pet-${state.lastPetId}`, name, zoneId: zone.id, rarity: rarity.id, bonusType, bonusValue };
+    }
+
+    function toggleEquipPet(id) {
+      const index = state.equippedPets.indexOf(id);
+      if (index >= 0) {
+        state.equippedPets.splice(index, 1);
+      } else {
+        if (state.equippedPets.length >= 3) return;
+        state.equippedPets.push(id);
+      }
+      queueSave();
+      render();
+    }
+
+    function openEggs(amount, skip = false) {
+      const totalCost = getEggCost(amount);
+      if (!spendCoins(totalCost)) return;
+      const inventoryNode = el.tabPets.querySelector(".inventory-scroll");
+      petInventoryScrollTop = inventoryNode ? inventoryNode.scrollTop : petInventoryScrollTop;
+      pageScrollTop = window.scrollY;
+      currentGachaQueue = [];
+      const obtainedPets = [];
+      for (let i = 0; i < amount; i += 1) {
+        const pet = createPet();
+        state.pets.unshift(pet);
+        currentGachaQueue.push(pet);
+        obtainedPets.push(pet);
+      }
+      updateQuests();
+      queueSave();
+      runGachaAnimation(skip, obtainedPets);
+      renderTop();
+      if (state.activeTab === "pets") renderPetsTab();
+    }
+
+    function runGachaAnimation(skip = false, obtainedPets = []) {
+      gachaSkipping = skip;
+      el.gachaModal.classList.add("show");
+      if (skip) {
+        finalizeSkipReveal(obtainedPets);
+        return;
+      }
+      revealNextPet();
+    }
+
+    function revealNextPet() {
+      if (!currentGachaQueue.length) {
+        el.gachaTitle.textContent = "모든 펫 획득 완료";
+        el.gachaSubtitle.textContent = "닫기를 눌러 계속 진행하세요.";
+        el.eggVisual.className = "egg-visual";
+        return;
+      }
+
+      const pet = currentGachaQueue.shift();
+      if (gachaSkipping) {
+        const allPets = [pet, ...currentGachaQueue];
+        currentGachaQueue = [];
+        finalizeSkipReveal(allPets);
+        return;
+      }
+
+      el.gachaTitle.textContent = "알이 흔들립니다...";
+      el.gachaSubtitle.textContent = "희귀도를 판정하는 중입니다.";
+      el.eggVisual.className = "egg-visual shake";
+      setTimeout(() => {
+        el.eggVisual.className = "egg-visual flash";
+        setTimeout(() => {
+          finalizeReveal(pet);
+          setTimeout(revealNextPet, 500);
+        }, 500);
+      }, 700);
+    }
+
+    function finalizeSkipReveal(pets) {
+      if (!pets.length) return;
+      const highest = pets
+        .map((pet) => ({ pet, score: rarities.findIndex((rarity) => rarity.id === pet.rarity) }))
+        .sort((a, b) => b.score - a.score)[0].pet;
+      const counts = pets.reduce((acc, pet) => {
+        acc[pet.rarity] = (acc[pet.rarity] || 0) + 1;
+        return acc;
+      }, {});
+      el.eggVisual.className = `egg-visual ${highest.rarity}`;
+      el.gachaTitle.textContent = `${pets.length}마리 즉시 획득`;
+      el.gachaSubtitle.textContent = Object.entries(counts).map(([rarity, count]) => `${rarity.toUpperCase()} ${count}`).join(" · ");
+      addPopup("Pet Batch", `${pets.length}마리 획득 · 최고 등급 ${highest.rarity.toUpperCase()} ${highest.name}`);
+      if (counts.mythic) {
+        triggerScreenShake();
+        pulseGlow("rgba(255,126,155,0.24)");
+      } else if (counts.legendary) {
+        pulseGlow("rgba(255,207,107,0.22)");
+      } else if (counts.epic) {
+        pulseGlow("rgba(176,144,255,0.18)");
+      }
+    }
+
+    function finalizeReveal(pet) {
+      el.eggVisual.className = `egg-visual ${pet.rarity}`;
+      el.gachaTitle.textContent = pet.name;
+      el.gachaSubtitle.textContent = `${pet.rarity.toUpperCase()} · ${describePetBonus(pet)}`;
+      addPopup("Pet Obtained", `${pet.name} (${pet.rarity.toUpperCase()})`);
+      if (pet.rarity === "mythic") {
+        triggerScreenShake();
+        pulseGlow("rgba(255,126,155,0.24)");
+      } else if (pet.rarity === "legendary") {
+        pulseGlow("rgba(255,207,107,0.22)");
+      } else if (pet.rarity === "epic") {
+        pulseGlow("rgba(176,144,255,0.18)");
+      }
+    }
+
+    function describePetBonus(pet) {
+      if (pet.bonusType === "multiplier") return `Multiplier +${formatNumber(pet.bonusValue)}%`;
+      if (pet.bonusType === "click") return `Click Bonus +${formatNumber(pet.bonusValue)}`;
+      return `CPS Bonus +${formatNumber(pet.bonusValue)}`;
+    }
+
+    function buySkill(id) {
+      const config = skillTree.find((skill) => skill.id === id);
+      if (state.skillPoints <= 0) return;
+      if ((state.skillLevels[id] || 0) >= config.max) return;
+      state.skillPoints -= 1;
+      state.skillLevels[id] += 1;
+      queueSave();
+      render();
+    }
+
+    function maybeDropRelic(chance) {
+      if (Math.random() > chance) return;
+      const relic = { ...relicPool[Math.floor(Math.random() * relicPool.length)], uid: `${Date.now()}-${Math.random()}` };
+      state.relics.push(relic);
+      addPopup("Relic Drop", `${relic.name} 획득`);
+    }
+
+    function startResearch(id) {
+      const research = researchConfigs.find((item) => item.id === id);
+      const data = state.researches[id];
+      if (data.endsAt > now()) return;
+      const cost = Math.floor(500 * Math.pow(1.6, data.level));
+      if (!spendCoins(cost)) return;
+      const speed = 1 + getSkillBonus("researchLore");
+      data.endsAt = now() + (research.baseTime / speed) * 1000;
+      queueSave();
+      render();
+    }
+
+    function resolveResearch() {
+      researchConfigs.forEach((research) => {
+        const data = state.researches[research.id];
+        if (data.endsAt > 0 && data.endsAt <= now()) {
+          data.level += 1;
+          data.endsAt = 0;
+          addPopup("Research Complete", `${research.name} Lv.${data.level}`);
+        }
+      });
+    }
+
+    function useAura(id) {
+      const config = auraConfigs.find((aura) => aura.id === id);
+      const aura = state.auraState[id];
+      if (aura.cooldownUntil > now()) return;
+      aura.activeUntil = now() + config.duration * 1000;
+      aura.cooldownUntil = now() + config.cooldown * 1000;
+      if (config.effectType === "speed") state.timeWarpUntil = aura.activeUntil;
+      addPopup("Aura Activated", config.desc);
+      queueSave();
+      render();
+    }
+
+    function autoUseAuras() {
+      if (!state.auraAutoEnabled) return;
+      auraConfigs.forEach((config) => {
+        const aura = state.auraState[config.id];
+        const active = aura.activeUntil > now();
+        const ready = aura.cooldownUntil <= now();
+        if (!active && ready) {
+          useAura(config.id);
+        }
+      });
+    }
+
+    function startExpedition(mode) {
+      if (state.expedition || state.equippedPets.length === 0) return;
+      const options = {
+        safe: { duration: 60, coinFactor: 0.08, gemChance: 0, relicChance: 0.04 },
+        risky: { duration: 90, coinFactor: 0.18, gemChance: 0, relicChance: 0.12 }
+      };
+      state.expedition = {
+        mode,
+        startedAt: now(),
+        endsAt: now() + options[mode].duration * 1000,
+        ...options[mode]
+      };
+      queueSave();
+      render();
+    }
+
+    function resolveExpedition() {
+      if (!state.expedition || state.expedition.endsAt > now()) return;
+      const bonus = 1 + getSkillBonus("expeditionLore");
+      const rewardCoins = Math.max(100, state.totalEarned * state.expedition.coinFactor * bonus * 0.05);
+      addCoins(rewardCoins);
+      if (Math.random() < state.expedition.relicChance) maybeDropRelic(1);
+      addPopup("Expedition", `원정 완료: ${formatNumber(rewardCoins)} 코인 획득`);
+      state.expedition = null;
+    }
+
+    function startDungeon(id) {
+      if (state.dungeon) return;
+      const config = dungeonConfigs.find((dungeon) => dungeon.id === id);
+      state.dungeon = {
+        id,
+        endsAt: now() + config.duration * 1000,
+        maxHp: Math.max(1500, getCoinsPerClick() * config.bossHpFactor),
+        hp: Math.max(1500, getCoinsPerClick() * config.bossHpFactor)
+      };
+      addPopup("Dungeon Started", config.name);
+      render();
+    }
+
+    function tickDungeon() {
+      if (!state.dungeon) return;
+      if (state.dungeon.endsAt <= now()) {
+        addPopup("Dungeon Failed", "시간이 초과되었습니다.");
+        state.dungeon = null;
+      }
+    }
+
+    function processBossDamage(amount) {
+      if (state.boss) {
+        state.boss.hp = Math.max(0, state.boss.hp - amount);
+        if (state.boss.hp === 0) {
+          addCoins(state.boss.rewardCoins);
+          awardGems(state.boss.rewardGems);
+          maybeDropRelic(0.45);
+          addPopup("Boss Defeated", `+${formatNumber(state.boss.rewardCoins)} coins, +${state.boss.rewardGems} gems`);
+          state.boss = null;
+        }
+      }
+      if (state.dungeon) {
+        state.dungeon.hp = Math.max(0, state.dungeon.hp - amount * 1.4);
+        if (state.dungeon.hp === 0) {
+          const config = dungeonConfigs.find((entry) => entry.id === state.dungeon.id);
+          awardGems(config.rewardGems);
+          maybeDropRelic(0.6);
+          addPopup("Dungeon Clear", `${config.name} 완료, 젬 ${config.rewardGems} 획득`);
+          state.dungeon = null;
+        }
+      }
+    }
+
+    function summonBoss() {
+      if (state.boss) return;
+      const hp = Math.max(2500, getCoinsPerClick() * 30 + getCoinsPerSecond() * 12);
+      state.boss = {
+        hp,
+        maxHp: hp,
+        endsAt: now() + 30000,
+        rewardCoins: hp * 1.8,
+        rewardGems: Math.max(1, Math.floor(1 + state.rebirths / 120))
+      };
+      render();
+    }
+
+    function tickBoss() {
+      if (!state.boss) return;
+      if (state.boss.endsAt <= now()) {
+        addPopup("Boss Escaped", "더 강해져서 다시 도전하세요.");
+        state.boss = null;
+      }
+    }
+
+    function spawnRandomEvent() {
+      maybeScheduleEvent(false);
+    }
+
+    function resolveEvent() {
+      resolveEvents();
+    }
+
+    function getEventClickMultiplier() {
+      return getActiveEvents().reduce((multi, event) => multi * (event.rewardClickMultiplier || 1), 1);
+    }
+
+    function getEventCpsMultiplier() {
+      return getActiveEvents().reduce((multi, event) => multi * (event.rewardCpsMultiplier || 1), 1);
+    }
+
+    function claimLootBox() {
+      if (state.lootBoxReadyAt > now()) return;
+      const coins = Math.max(500, getCoinsPerSecond() * 120 + getCoinsPerClick() * 50);
+      addCoins(coins);
+      if (Math.random() < 0.15) maybeDropRelic(1);
+      state.lootBoxReadyAt = now() + 300000;
+      addPopup("Loot Box", `+${formatNumber(coins)} coins`);
+      queueSave();
+      render();
+    }
+
+    function runInvestment() {
+      if (state.investment) return;
+      const amount = state.coins * 0.25;
+      if (amount < 100) return;
+      state.coins -= amount;
+      state.investment = {
+        principal: amount,
+        resolvesAt: now() + 45000
+      };
+      queueSave();
+      render();
+    }
+
+    function resolveInvestment() {
+      if (!state.investment || state.investment.resolvesAt > now()) return;
+      const roll = Math.random();
+      let payout = 0;
+      if (roll < 0.2) payout = state.investment.principal * 0.5;
+      else if (roll < 0.75) payout = state.investment.principal * 1.25;
+      else payout = state.investment.principal * 2.4;
+      addCoins(payout);
+      state.investmentProfit += Math.max(0, payout - state.investment.principal);
+      addPopup("Investment Settled", `결과: ${formatNumber(payout)} coins`);
+      state.investment = null;
+    }
+
+    function updateQuests() {
+      state.quests.forEach((quest) => {
+        if (!quest.claimed && getQuestProgress(quest) >= quest.goal) {
+          quest.claimed = true;
+          quest.claimedAt = now();
+          addCoins(quest.rewardCoins);
+          addPopup("Quest Complete", `${quest.text} 완료`);
+        }
+      });
+    }
+
+    function runSeasonReset() {
+      state.season.resets += 1;
+      state.season.current += 1;
+      saveLeaderboardEntry();
+      const fresh = createFreshState();
+      fresh.playerName = state.playerName;
+      fresh.season = state.season;
+      Object.assign(state, fresh);
+      addPopup("New Season", `시즌 ${state.season.current} 시작`);
+      queueSave();
+      render();
+    }
+
+    function saveLeaderboardEntry() {
+      const entry = {
+        name: state.playerName,
+        coins: state.totalEarned,
+        rebirths: state.rebirths,
+        season: state.season.current
+      };
+      state.season.leaderboard.push(entry);
+      state.season.leaderboard = state.season.leaderboard
+        .sort((a, b) => b.coins - a.coins || b.rebirths - a.rebirths)
+        .slice(0, 8);
+    }
+
+    function applyOfflineProgress() {
+      const lastSeen = state.lastLoginAt || state.lastTick || now();
+      const elapsed = Math.floor((now() - lastSeen) / 1000);
+      if (elapsed <= 0) return;
+      const capped = Math.min(elapsed, economyConfig.offlineCapSeconds);
+      const idleCoins = safeValue(getCoinsPerSecond() * capped * 0.9);
+      if (idleCoins > 0) {
+        addCoins(idleCoins);
+        addPopup("Offline Progress", `You earned ${formatNumber(idleCoins)} coins while offline`);
+      }
+      progressZone(Math.min(6, capped / 20));
+      state.lastTick = now();
+      state.lastLoginAt = now();
+    }
+
+    function gameTick(deltaSeconds) {
+      resolveDailyQuests();
+      updateTitles();
+      decayCombo();
+      resolveResearch();
+      resolveExpedition();
+      resolveInvestment();
+      resolveEvent();
+      autoUseAuras();
+      spawnRandomEvent();
+      tickBoss();
+      tickDungeon();
+      rebalanceEconomy();
+
+      const speed = getTimeWarpMultiplier();
+      const totalDelta = deltaSeconds * speed;
+      const cps = getCoinsPerSecond();
+      if (cps > 0) {
+        addCoins(cps * totalDelta);
+        progressZone(0.08 * totalDelta);
+      }
+
+      updateQuests();
+      maybeAutoRebirth();
+      state.lastLoginAt = now();
+    }
+
+    function getPetTooltip(pet) {
+      const zoneName = zones.find((zone) => zone.id === pet.zoneId)?.name || pet.zoneId;
+      return `${pet.name}\n${pet.rarity.toUpperCase()} · ${zoneName}\n${describePetBonus(pet)}`;
+    }
+
+    function renderTop() {
+      el.coinsText.textContent = `${formatNumber(state.coins)} Coins`;
+      el.cpcText.textContent = formatNumber(getCoinsPerClick());
+      el.cpsText.textContent = formatNumber(getCoinsPerSecond());
+      el.multiplierText.textContent = `x${formatNumber(getGlobalMultiplier())}`;
+      el.clicksText.textContent = formatNumber(state.totalClicks);
+      el.gemsText.textContent = formatNumber(state.gems);
+
+      const pills = [
+        `Zone: ${getZone().name}`,
+        `Title: ${state.currentTitle || "Untitled"}`,
+        `Rebirth: ${formatNumber(state.rebirths)}`,
+        `Rebirth Bonus x${formatNumber(getRebirthMultiplier())}`,
+        `Skill Points: ${formatNumber(state.skillPoints)}`,
+        `Luck: ${formatNumber(getLuckStat())}`,
+        `Season ${state.season.current}`,
+        `Eco Reward x${formatNumber(state.economy.rewardMultiplier)}`,
+        `Eco Cost x${formatNumber(state.economy.costMultiplier)}`
+      ];
+      getActiveEvents().slice(0, 2).forEach((event) => pills.push(event.label));
+      el.topPills.innerHTML = pills.map((text) => `<span class="pill">${text}</span>`).join("");
+      const activeEvents = getActiveEvents();
+      if (activeEvents.length) {
+        const soonest = activeEvents.slice().sort((a, b) => a.endsAt - b.endsAt)[0];
+        el.eventForecastTitle.textContent = `${soonest.label} Live`;
+        el.eventForecastText.textContent = "Current event remaining time.";
+        el.eventForecastTimer.textContent = formatDuration((soonest.endsAt - now()) / 1000);
+      } else {
+        const nextRoll = Math.max(0, state.eventManager.nextRollAt - now());
+        el.eventForecastTitle.textContent = "Next World Event";
+        el.eventForecastText.textContent = "Time until the next event roll.";
+        el.eventForecastTimer.textContent = formatDuration(nextRoll / 1000);
+      }
+    }
+
+    function renderBossEvent() {
+      if (state.boss) {
+        const hpPercent = (state.boss.hp / state.boss.maxHp) * 100;
+        el.bossState.textContent = "Boss Fight";
+        el.bossDesc.textContent = "Click hard and defeat the boss before time runs out.";
+        el.bossHpBar.style.width = `${hpPercent}%`;
+        el.bossHpText.textContent = `HP ${formatNumber(state.boss.hp)} / ${formatNumber(state.boss.maxHp)}`;
+        el.bossTimerText.textContent = formatDuration((state.boss.endsAt - now()) / 1000);
+        el.bossButton.disabled = true;
+        el.bossButton.textContent = "Boss Active";
+      } else if (state.dungeon) {
+        const hpPercent = (state.dungeon.hp / state.dungeon.maxHp) * 100;
+        el.bossState.textContent = "Dungeon";
+        el.bossDesc.textContent = "A dungeon challenge is currently running.";
+        el.bossHpBar.style.width = `${hpPercent}%`;
+        el.bossHpText.textContent = `HP ${formatNumber(state.dungeon.hp)} / ${formatNumber(state.dungeon.maxHp)}`;
+        el.bossTimerText.textContent = formatDuration((state.dungeon.endsAt - now()) / 1000);
+        el.bossButton.disabled = true;
+        el.bossButton.textContent = "Dungeon Active";
+      } else {
+        el.bossState.textContent = "Idle";
+        el.bossDesc.textContent = "Summon a boss to enter a timed click battle.";
+        el.bossHpBar.style.width = "0%";
+        el.bossHpText.textContent = "HP 0 / 0";
+        el.bossTimerText.textContent = "0s";
+        el.bossButton.disabled = false;
+        el.bossButton.textContent = "Summon Boss";
+      }
+
+      const events = getActiveEvents();
+      if (events.length) {
+        const soonest = events.slice().sort((a, b) => a.endsAt - b.endsAt)[0];
+        el.eventState.textContent = `${events.length} Active`;
+        el.eventDesc.textContent = events.map((event) => event.label).join(" · ");
+        const percent = ((soonest.endsAt - now()) / (soonest.duration * 1000)) * 100;
+        el.eventBar.style.width = `${Math.max(0, percent)}%`;
+        el.eventTimerText.textContent = formatDuration((soonest.endsAt - now()) / 1000);
+      } else {
+        el.eventState.textContent = "Stable";
+        el.eventDesc.textContent = "No active economy events right now.";
+        el.eventBar.style.width = "0%";
+        el.eventTimerText.textContent = "0s";
+      }
+
+      el.comboText.textContent = `Combo x${formatNumber(getComboState().multiplier)}`;
+    }
+
+    function renderQuests() {
+      el.questList.innerHTML = "";
+      const completed = state.quests.filter((quest) => quest.claimed).length;
+      el.questProgressText.textContent = `${completed} / ${state.quests.length}`;
+      state.quests.forEach((quest) => {
+        const progress = Math.min(1, getQuestProgress(quest) / quest.goal);
+        const card = document.createElement("div");
+        card.className = `item-card${quest.claimed ? " active" : ""}`;
+        card.innerHTML = `
+          <div class="item-head">
+            <div class="title">${quest.text}</div>
+            <span class="pill">${quest.claimed ? "Complete" : `${formatNumber(getQuestProgress(quest))}/${formatNumber(quest.goal)}`}</span>
+          </div>
+          <div class="small">보상: ${formatNumber(quest.rewardCoins)} coins</div>
+          <div class="small">${quest.claimed ? "Completed for today" : `Reset in ${formatDuration((state.nextQuestResetAt - now()) / 1000)}`}</div>
+          <div class="progress"><div style="width:${progress * 100}%"></div></div>
+        `;
+        el.questList.appendChild(card);
+      });
+    }
+
+    function renderUtilityPanel() {
+      const cards = [
+        {
+          title: "Auras",
+          desc: "Cycle through aura controls with arrows.",
+          render() {
+            const wrap = document.createElement("div");
+            wrap.className = "grid-2";
+            auraConfigs.forEach((config) => {
+              const aura = state.auraState[config.id];
+              const active = aura.activeUntil > now();
+              const cooling = aura.cooldownUntil > now() && !active;
+              const card = document.createElement("div");
+              card.className = `item-card${active ? " active" : ""}`;
+              card.innerHTML = `<div class="title">${config.name}</div><div class="small">${config.desc}</div>`;
+              const button = document.createElement("button");
+              button.className = "action-button";
+              button.disabled = aura.cooldownUntil > now();
+              button.textContent = active ? `Active ${formatDuration((aura.activeUntil - now()) / 1000)}` : cooling ? `Cooldown ${formatDuration((aura.cooldownUntil - now()) / 1000)}` : "Use";
+              button.addEventListener("click", () => useAura(config.id));
+              card.appendChild(button);
+              wrap.appendChild(card);
+            });
+            return wrap;
+          }
+        },
+        {
+          title: "Loot Box",
+          desc: "Compact loot box panel.",
+          render() {
+            const wrap = document.createElement("div");
+            wrap.className = "item-card";
+            const ready = state.lootBoxReadyAt <= now();
+            wrap.innerHTML = `<div class="title">Free Loot Box</div><div class="small">Claim coins, gems and sometimes a relic.</div>`;
+            const button = document.createElement("button");
+            button.className = "action-button";
+            button.disabled = !ready;
+            button.textContent = ready ? "Claim Reward" : formatDuration((state.lootBoxReadyAt - now()) / 1000);
+            button.addEventListener("click", claimLootBox);
+            wrap.appendChild(button);
+            return wrap;
+          }
+        },
+        {
+          title: "Investment",
+          desc: "Compact investment panel.",
+          render() {
+            const wrap = document.createElement("div");
+            wrap.className = "item-card";
+            wrap.innerHTML = `<div class="title">25% Investment</div><div class="small">Invest part of your coins and wait for the result.</div>`;
+            const button = document.createElement("button");
+            button.className = "action-button";
+            if (state.investment) {
+              button.disabled = true;
+              button.textContent = `Waiting ${formatDuration((state.investment.resolvesAt - now()) / 1000)}`;
+            } else {
+              button.disabled = state.coins < 100;
+              button.textContent = "Invest";
+            }
+            button.addEventListener("click", runInvestment);
+            wrap.appendChild(button);
+            return wrap;
+          }
+        }
+      ];
+
+      const index = clampNumber(state.utilityViewIndex, 0, cards.length - 1);
+      const current = cards[index];
+      el.utilityTitle.textContent = current.title;
+      el.utilityDesc.textContent = current.desc;
+      el.utilityIndexText.textContent = `${index + 1} / ${cards.length}`;
+      el.utilityContent.innerHTML = "";
+      el.utilityContent.appendChild(current.render());
+    }
+
+    function renderAuras() {
+      el.auraList.innerHTML = "";
+      const activeCount = auraConfigs.filter((aura) => state.auraState[aura.id].activeUntil > now()).length;
+      el.auraStatusText.textContent = activeCount ? `${activeCount} active` : "준비됨";
+      auraConfigs.forEach((config) => {
+        const aura = state.auraState[config.id];
+        const active = aura.activeUntil > now();
+        const cooling = aura.cooldownUntil > now() && !active;
+        const button = document.createElement("button");
+        button.className = "action-button";
+        button.disabled = aura.cooldownUntil > now();
+        button.textContent = active
+          ? `활성 ${formatDuration((aura.activeUntil - now()) / 1000)}`
+          : cooling
+            ? `쿨다운 ${formatDuration((aura.cooldownUntil - now()) / 1000)}`
+            : "사용";
+        button.addEventListener("click", () => useAura(config.id));
+
+        const card = document.createElement("div");
+        card.className = `item-card${active ? " active" : ""}`;
+        card.dataset.tooltip = config.desc;
+        card.innerHTML = `<div class="title">${config.name}</div><div class="small">${config.desc}</div>`;
+        card.appendChild(button);
+        el.auraList.appendChild(card);
+      });
+    }
+
+    function renderSidebarButtons() {
+      if (!el.lootBoxTimer || !el.lootBoxButton || !el.investmentState || !el.investmentButton) return;
+      const lootReady = state.lootBoxReadyAt <= now();
+      el.lootBoxTimer.textContent = lootReady ? "Ready" : formatDuration((state.lootBoxReadyAt - now()) / 1000);
+      el.lootBoxButton.disabled = !lootReady;
+
+      if (state.investment) {
+        el.investmentState.textContent = "진행 중";
+        el.investmentButton.disabled = true;
+        el.investmentButton.textContent = `대기 ${formatDuration((state.investment.resolvesAt - now()) / 1000)}`;
+      } else {
+        el.investmentState.textContent = "대기 중";
+        el.investmentButton.disabled = state.coins < 100;
+        el.investmentButton.textContent = "25% 투자";
+      }
+    }
+
+    function renderTabs() {
+      el.tabButtons.innerHTML = "";
+      TABS.forEach((tab) => {
+        const button = document.createElement("button");
+        button.className = `tab-button${state.activeTab === tab.id ? " active" : ""}`;
+        button.textContent = tab.label;
+        button.addEventListener("click", () => {
+          state.activeTab = tab.id;
+          render();
+        });
+        el.tabButtons.appendChild(button);
+      });
+
+      document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.remove("active"));
+      document.getElementById(`tab-${state.activeTab}`).classList.add("active");
+    }
+
+    function renderUpgradesTab() {
+      const nextUnlock = [...upgradeConfigs, ...buildingConfigs]
+        .filter((item) => state.totalEarned < item.unlockAt)
+        .sort((a, b) => a.unlockAt - b.unlockAt)[0];
+
+      el.tabUpgrades.innerHTML = `
+        <div class="card">
+          <div class="section-head">
+            <strong>Growth Systems</strong>
+            <span class="pill">${nextUnlock ? `Next Unlock @ ${formatNumber(nextUnlock.unlockAt)}` : "All unlocked"}</span>
+          </div>
+          <div class="small">업그레이드와 건물은 변이 확률의 영향을 받아 더 강해질 수 있습니다.</div>
+        </div>
+      `;
+
+      const wrap = document.createElement("div");
+      wrap.className = "grid-auto";
+
+      upgradeConfigs.forEach((config) => {
+        const level = state.upgrades[config.id];
+        const mutation = state.mutations[config.id] || 0;
+        const cost = getUpgradeCost(config.id);
+        const unlocked = state.totalEarned >= config.unlockAt;
+        const card = document.createElement("div");
+        card.className = `item-card${unlocked ? "" : " locked"}`;
+        card.dataset.tooltip = `${config.tooltip}\nLv.${level} · 변이 ${mutation}`;
+        card.innerHTML = `
+          <div class="item-head">
+            <div>
+              <div class="title">${config.name}</div>
+              <div class="small">${config.tooltip}</div>
+            </div>
+            <span class="pill">Lv ${level}</span>
+          </div>
+          <div class="small">변이 보너스: +${formatNumber(mutation * 8)}%</div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "action-button";
+        btn.disabled = !unlocked || state.coins < cost;
+        btn.textContent = unlocked ? `구매 ${formatNumber(cost)}` : `${formatNumber(config.unlockAt)} 필요`;
+        btn.addEventListener("click", () => buyUpgrade(config.id));
+        card.appendChild(btn);
+        wrap.appendChild(card);
+      });
+
+      buildingConfigs.forEach((config) => {
+        const level = state.buildings[config.id];
+        const mutation = state.mutations[config.id] || 0;
+        const cost = getBuildingCost(config.id);
+        const unlocked = state.totalEarned >= config.unlockAt;
+        const card = document.createElement("div");
+        card.className = `item-card${unlocked ? "" : " locked"}`;
+        card.dataset.tooltip = `${config.desc}\n기본 CPS ${config.cps}\n변이 ${mutation}`;
+        card.innerHTML = `
+          <div class="item-head">
+            <div>
+              <div class="title">${config.name}</div>
+              <div class="small">${config.desc}</div>
+            </div>
+            <span class="pill">Lv ${level}</span>
+          </div>
+          <div class="small">기본 CPS ${formatNumber(config.cps)} · 변이 보너스 +${formatNumber(mutation * 8)}%</div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "action-button";
+        btn.disabled = !unlocked || state.coins < cost;
+        btn.textContent = unlocked ? `건설 ${formatNumber(cost)}` : `${formatNumber(config.unlockAt)} 필요`;
+        btn.addEventListener("click", () => buyBuilding(config.id));
+        card.appendChild(btn);
+        wrap.appendChild(card);
+      });
+
+      el.tabUpgrades.appendChild(wrap);
+    }
+
+    function renderPetsTab() {
+      const existingScroller = el.tabPets.querySelector(".inventory-scroll");
+      if (existingScroller) petInventoryScrollTop = existingScroller.scrollTop;
+      const equipped = state.equippedPets.map((id) => state.pets.find((pet) => pet.id === id)).filter(Boolean);
+      const top = document.createElement("div");
+      top.className = "grid-2";
+      top.innerHTML = `
+        <div class="card">
+          <div class="section-head">
+            <strong>Egg Gacha</strong>
+            <span class="pill">1x ${formatNumber(getEggCost(1))}</span>
+          </div>
+          <div class="small">현재 지역 ${getZone().name}의 펫 6종을 획득할 수 있습니다.</div>
+          <div class="grid-3" style="margin-top:12px;">
+            <button class="action-button" id="eggOneBtn">1x Open</button>
+            <button class="action-button" id="eggTenBtn">10x Open</button>
+            <button class="action-button" id="skipOpenBtn">Skip +10</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <strong>Expedition</strong>
+            <span class="pill">${state.expedition ? "진행 중" : "대기 중"}</span>
+          </div>
+          <div class="small">${state.expedition ? `남은 시간 ${formatDuration((state.expedition.endsAt - now()) / 1000)}` : "장착한 펫을 보내 보상을 획득하세요."}</div>
+          <div class="grid-2" style="margin-top:12px;">
+            <button class="action-button" id="safeExpeditionBtn">Safe</button>
+            <button class="action-button" id="riskyExpeditionBtn">Risky</button>
+          </div>
+        </div>
+      `;
+      el.tabPets.innerHTML = "";
+      el.tabPets.appendChild(top);
+
+      const equippedWrap = document.createElement("div");
+      equippedWrap.className = "grid-3";
+      for (let i = 0; i < 3; i += 1) {
+        const pet = equipped[i];
+        const card = document.createElement("div");
+        card.className = `item-card${pet ? ` rarity-${pet.rarity} active` : ""}`;
+        if (pet) {
+          card.dataset.tooltip = getPetTooltip(pet);
+          card.innerHTML = `
+            <div class="title">${pet.name}</div>
+            <div class="small rarity-text-${pet.rarity}">${pet.rarity.toUpperCase()}</div>
+            <div class="small">${describePetBonus(pet)}</div>
+          `;
+          const btn = document.createElement("button");
+          btn.className = "action-button";
+          btn.textContent = "해제";
+          btn.addEventListener("click", () => toggleEquipPet(pet.id));
+          card.appendChild(btn);
+        } else {
+          card.innerHTML = `<div class="title">Empty Slot</div><div class="small">펫을 장착하면 여기 표시됩니다.</div>`;
+        }
+        equippedWrap.appendChild(card);
+      }
+      el.tabPets.appendChild(equippedWrap);
+
+      const inventoryCard = document.createElement("div");
+      inventoryCard.className = "card inventory-card";
+      inventoryCard.innerHTML = `<div class="section-head"><strong>Inventory</strong><span class="pill">${state.pets.length} pets</span></div>`;
+      const scroller = document.createElement("div");
+      scroller.className = "grid-auto inventory-scroll";
+      if (!state.pets.length) {
+        scroller.innerHTML = `<div class="item-card"><div class="title">No Pets</div><div class="small">알을 열면 펫이 여기에 쌓입니다.</div></div>`;
+      } else {
+        state.pets.forEach((pet) => {
+          const equippedNow = state.equippedPets.includes(pet.id);
+          const card = document.createElement("div");
+          card.className = `item-card rarity-${pet.rarity}${equippedNow ? " active" : ""}`;
+          card.dataset.tooltip = getPetTooltip(pet);
+          card.innerHTML = `
+            <div class="item-head">
+              <div>
+                <div class="title">${pet.name}</div>
+                <div class="small rarity-text-${pet.rarity}">${pet.rarity.toUpperCase()}</div>
+              </div>
+              <span class="pill">${zones.find((zone) => zone.id === pet.zoneId)?.name || pet.zoneId}</span>
+            </div>
+            <div class="small">${describePetBonus(pet)}</div>
+          `;
+          const btn = document.createElement("button");
+          btn.className = "action-button";
+          btn.disabled = !equippedNow && state.equippedPets.length >= 3;
+          btn.textContent = equippedNow ? "장착 해제" : state.equippedPets.length >= 3 ? "슬롯 가득 참" : "장착";
+          btn.addEventListener("click", () => toggleEquipPet(pet.id));
+          card.appendChild(btn);
+          scroller.appendChild(card);
+        });
+      }
+      inventoryCard.appendChild(scroller);
+      el.tabPets.appendChild(inventoryCard);
+
+      document.getElementById("eggOneBtn").onclick = () => openEggs(1);
+      document.getElementById("eggTenBtn").onclick = () => openEggs(10);
+      document.getElementById("skipOpenBtn").onclick = () => {
+        openEggs(10, true);
+      };
+      document.getElementById("safeExpeditionBtn").onclick = () => startExpedition("safe");
+      document.getElementById("riskyExpeditionBtn").onclick = () => startExpedition("risky");
+      document.getElementById("safeExpeditionBtn").disabled = !!state.expedition || state.equippedPets.length === 0;
+      document.getElementById("riskyExpeditionBtn").disabled = !!state.expedition || state.equippedPets.length === 0;
+      document.getElementById("eggOneBtn").disabled = state.coins < getEggCost(1);
+      document.getElementById("eggTenBtn").disabled = state.coins < getEggCost(10);
+      document.getElementById("skipOpenBtn").disabled = state.coins < getEggCost(10);
+
+      requestAnimationFrame(() => {
+        const restoredScroller = el.tabPets.querySelector(".inventory-scroll");
+        if (restoredScroller) restoredScroller.scrollTop = petInventoryScrollTop;
+        window.scrollTo(0, pageScrollTop);
+      });
+    }
+
+    function renderZonesTab() {
+      const wrap = document.createElement("div");
+      wrap.className = "grid-auto";
+      zones.forEach((zone) => {
+        const unlocked = state.rebirths >= zone.unlockRebirth;
+        const active = zone.id === state.zoneId;
+        const bonus = getZoneBonus(zone.id);
+        const progress = state.zoneProgress[zone.id] || 0;
+        const card = document.createElement("div");
+        card.className = `item-card${active ? " active" : ""}${unlocked ? "" : " locked"}`;
+        card.dataset.tooltip = `${zone.name}\nBase x${formatNumber(zone.baseMultiplier)}\nProgress x${formatNumber(bonus)}`;
+        card.innerHTML = `
+          <div class="item-head">
+            <div>
+              <div class="title">${zone.name}</div>
+              <div class="small">Unlock: ${zone.unlockRebirth} rebirths</div>
+            </div>
+            <span class="pill">${unlocked ? `x${formatNumber(bonus)}` : "Locked"}</span>
+          </div>
+          <div class="small">진행도 ${formatNumber(progress)} · Egg ${formatNumber(zone.eggBase)}</div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "action-button";
+        btn.disabled = !unlocked;
+        btn.textContent = active ? "현재 지역" : unlocked ? "이동" : "잠금";
+        btn.addEventListener("click", () => selectZone(zone.id));
+        card.appendChild(btn);
+        wrap.appendChild(card);
+      });
+      el.tabZones.innerHTML = "";
+      el.tabZones.appendChild(wrap);
+    }
+
+    function renderRebirthTab() {
+      const cost = getRebirthCost();
+      const can = state.coins >= cost && state.rebirths < MAX_REBIRTHS;
+      const titleRows = ["Beginner", "Midgame", "Endgame"].map((tier) => {
+        const titles = titleConfigs.filter((title) => title.tier === tier);
+        const items = titles.map((title) => {
+          const unlocked = state.unlockedTitles.includes(title.id);
+          return `<div class="item-card${unlocked ? " active" : ""}"><div class="item-head"><div class="title">${title.name}</div><span class="pill">${tier}</span></div><div class="small">${unlocked ? "Unlocked" : "Locked"}</div><div class="small">Luck +${formatNumber(title.luck || 0)}${title.gems ? ` · ${formatNumber(title.gems)} gems` : ""}</div></div>`;
+        }).join("");
+        return `<div class="card"><div class="section-head"><strong>${tier} Titles</strong><span class="pill">${titles.filter((title) => state.unlockedTitles.includes(title.id)).length}/${titles.length}</span></div><div class="grid-auto">${items}</div></div>`;
+      }).join("");
+      el.tabRebirth.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-head">
+              <strong>Rebirth Core</strong>
+              <span class="pill">Max ${MAX_REBIRTHS}</span>
+            </div>
+            <div class="grid-2" style="margin-top:12px;">
+              <div class="item-card"><div class="small">Current Rebirth</div><div class="value">${formatNumber(state.rebirths)}</div></div>
+              <div class="item-card"><div class="small">Next Cost</div><div class="value">${formatNumber(cost)}</div></div>
+              <div class="item-card"><div class="small">Rebirth Multiplier</div><div class="value">x${formatNumber(getRebirthMultiplier())}</div></div>
+              <div class="item-card"><div class="small">Skill Points</div><div class="value">${formatNumber(state.skillPoints)}</div></div>
+            </div>
+            <button class="action-button" id="rebirthBtn" style="margin-top:12px;">${can ? "Rebirth" : state.rebirths >= MAX_REBIRTHS ? "최대치 도달" : `코인 ${formatNumber(cost)} 필요`}</button>
+            <button class="toggle-button" id="autoRebirthBtn" style="margin-top:10px;">${state.autoRebirthEnabled ? "자동 환생 ON" : "자동 환생 OFF"}</button>
+          </div>
+          <div class="card">
+            <div class="section-head">
+              <strong>Season System</strong>
+              <span class="pill">API Ready</span>
+            </div>
+            <div class="small">Leaderboard endpoints: GET ${seasonApi.getLeaderboard}, POST ${seasonApi.saveScore}</div>
+            <div class="small" style="margin-top:8px;">현재는 로컬 리더보드 fallback을 사용합니다.</div>
+            <button class="action-button" id="seasonResetBtn" style="margin-top:12px;">새 시즌 시작</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <strong>Luck & Titles</strong>
+            <span class="pill">${state.currentTitle || "Untitled"} · Luck ${formatNumber(getLuckStat())}</span>
+          </div>
+          <div class="small">Luck improves pet rarity, gem gain, and critical chance gradually.</div>
+        </div>
+        ${titleRows}
+      `;
+      document.getElementById("rebirthBtn").disabled = !can;
+      document.getElementById("rebirthBtn").onclick = tryRebirth;
+      document.getElementById("autoRebirthBtn").onclick = () => {
+        state.autoRebirthEnabled = !state.autoRebirthEnabled;
+        queueSave();
+        renderRebirthTab();
+      };
+      document.getElementById("seasonResetBtn").onclick = runSeasonReset;
+    }
+
+    function renderSkillsTab() {
+      const wrap = document.createElement("div");
+      wrap.className = "grid-auto";
+      skillTree.forEach((skill) => {
+        const level = state.skillLevels[skill.id] || 0;
+        const card = document.createElement("div");
+        card.className = `item-card${level >= skill.max ? " active" : ""}`;
+        card.dataset.tooltip = skill.tooltip;
+        card.innerHTML = `
+          <div class="item-head">
+            <div>
+              <div class="title">${skill.name}</div>
+              <div class="small">${skill.branch} Branch</div>
+            </div>
+            <span class="pill">${level}/${skill.max}</span>
+          </div>
+          <div class="small">${skill.tooltip}</div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "action-button";
+        btn.disabled = state.skillPoints <= 0 || level >= skill.max;
+        btn.textContent = level >= skill.max ? "Max" : "포인트 사용";
+        btn.addEventListener("click", () => buySkill(skill.id));
+        card.appendChild(btn);
+        wrap.appendChild(card);
+      });
+      el.tabSkills.innerHTML = "";
+      el.tabSkills.appendChild(wrap);
+    }
+
+    function renderRelicsTab() {
+      const top = document.createElement("div");
+      top.className = "grid-2";
+      top.innerHTML = `
+        <div class="card">
+          <div class="section-head"><strong>Relics</strong><span class="pill">${state.relics.length} owned</span></div>
+          <div class="small">보스, 던전, 랜덤 보상, 루트 박스에서 획득합니다.</div>
+        </div>
+        <div class="card">
+          <div class="section-head"><strong>Dungeons</strong><span class="pill">${state.dungeon ? "진행 중" : "Ready"}</span></div>
+          <div class="grid-2" id="dungeonButtons"></div>
+        </div>
+      `;
+      el.tabRelics.innerHTML = "";
+      el.tabRelics.appendChild(top);
+
+      const relicCard = document.createElement("div");
+      relicCard.className = "card";
+      relicCard.innerHTML = `<div class="section-head"><strong>Collection</strong><span class="pill">Passives active</span></div>`;
+      const list = document.createElement("div");
+      list.className = "relic-list scroll-area";
+      if (!state.relics.length) {
+        list.innerHTML = `<div class="item-card"><div class="title">No Relics Yet</div><div class="small">보스와 던전에서 리릭을 획득해 보세요.</div></div>`;
+      } else {
+        state.relics.forEach((relic) => {
+          const node = document.createElement("div");
+          node.className = "item-card";
+          node.dataset.tooltip = relic.desc;
+          node.innerHTML = `<div class="item-head"><div class="title">${relic.name}</div><span class="pill">${relic.effectType}</span></div><div class="small">${relic.desc}</div>`;
+          list.appendChild(node);
+        });
+      }
+      relicCard.appendChild(list);
+      el.tabRelics.appendChild(relicCard);
+
+      const researchCard = document.createElement("div");
+      researchCard.className = "card";
+      researchCard.innerHTML = `<div class="section-head"><strong>Research</strong><span class="pill">Permanent</span></div>`;
+      const researchList = document.createElement("div");
+      researchList.className = "research-list";
+      researchConfigs.forEach((research) => {
+        const data = state.researches[research.id];
+        const cost = Math.floor(500 * Math.pow(1.6, data.level));
+        const running = data.endsAt > now();
+        const node = document.createElement("div");
+        node.className = "item-card";
+        node.dataset.tooltip = `${research.name}\n${research.bonusType} bonus +${formatNumber(research.effect * 100)}% / level`;
+        node.innerHTML = `
+          <div class="item-head">
+            <div>
+              <div class="title">${research.name}</div>
+              <div class="small">Lv.${data.level}</div>
+            </div>
+            <span class="pill">${running ? formatDuration((data.endsAt - now()) / 1000) : formatNumber(cost)}</span>
+          </div>
+          <div class="small">${research.bonusType} 영구 보너스 +${formatNumber(research.effect * 100)}% / 레벨</div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "action-button";
+        btn.disabled = running || state.coins < cost;
+        btn.textContent = running ? "연구 중" : "연구 시작";
+        btn.addEventListener("click", () => startResearch(research.id));
+        node.appendChild(btn);
+        researchList.appendChild(node);
+      });
+      researchCard.appendChild(researchList);
+      el.tabRelics.appendChild(researchCard);
+
+      const buttonsHost = top.querySelector("#dungeonButtons");
+      dungeonConfigs.forEach((dungeon) => {
+        const btn = document.createElement("button");
+        btn.className = "action-button";
+        btn.disabled = !!state.dungeon;
+        btn.textContent = dungeon.name;
+        btn.onclick = () => startDungeon(dungeon.id);
+        buttonsHost.appendChild(btn);
+      });
+    }
+
+    function renderShopTab() {
+      const container = document.createElement("div");
+      container.className = "grid-2";
+      container.innerHTML = `
+        <div class="card">
+          <div class="section-head"><strong>Premium Shop</strong><span class="pill">Gems</span></div>
+          <div class="grid-2" id="premiumShopGrid"></div>
+        </div>
+        <div class="card">
+          <div class="section-head"><strong>Skins</strong><span class="pill">Cosmetic</span></div>
+          <div class="grid-2" id="skinsGrid"></div>
+        </div>
+      `;
+      el.tabShop.innerHTML = "";
+      el.tabShop.appendChild(container);
+
+      const shopGrid = container.querySelector("#premiumShopGrid");
+      const items = [
+        { id: "gemBoost", name: "Gem Resonance", cost: 10, owned: state.premiumShop.gemBoostBought, action: () => buyGemBoost() },
+        { id: "critSkin", name: "Crimson Crit UI", cost: 20, owned: state.premiumShop.critSkinBought ? 1 : 0, action: () => buyCritSkin() }
+      ];
+      items.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `<div class="title">${item.name}</div><div class="small">Cost ${item.cost} gems · Owned ${item.owned}</div>`;
+        const btn = document.createElement("button");
+        btn.className = "action-button";
+        btn.disabled = state.gems < item.cost || (item.id === "critSkin" && state.premiumShop.critSkinBought);
+        btn.textContent = item.id === "critSkin" && state.premiumShop.critSkinBought ? "구매 완료" : "구매";
+        btn.onclick = item.action;
+        card.appendChild(btn);
+        shopGrid.appendChild(card);
+      });
+
+      const skins = [
+        { id: "cyan", name: "Azure Core" },
+        { id: "gold", name: "Solar Gold" },
+        { id: "purple", name: "Void Purple" },
+        { id: "red", name: "Crimson Nova" }
+      ];
+      const skinsGrid = container.querySelector("#skinsGrid");
+      skins.forEach((skin) => {
+        const owned = state.skins.owned.includes(skin.id);
+        const active = state.skins.current === skin.id;
+        const card = document.createElement("div");
+        card.className = `item-card${active ? " active" : ""}`;
+        card.innerHTML = `<div class="title">${skin.name}</div><div class="small">${owned ? "보유 중" : "특정 존 해금 시 보유"}</div>`;
+        const btn = document.createElement("button");
+        btn.className = "action-button";
+        btn.disabled = !owned;
+        btn.textContent = active ? "사용 중" : "적용";
+        btn.onclick = () => applySkin(skin.id);
+        card.appendChild(btn);
+        skinsGrid.appendChild(card);
+      });
+
+      const boardCard = document.createElement("div");
+      boardCard.className = "card";
+      boardCard.innerHTML = `<div class="section-head"><strong>Local Leaderboard</strong><span class="pill">Fallback</span></div>`;
+      const board = document.createElement("div");
+      board.className = "leaderboard-list";
+      if (!state.season.leaderboard.length) {
+        board.innerHTML = `<div class="item-card"><div class="title">No Entries</div><div class="small">시즌 종료 시 기록이 저장됩니다.</div></div>`;
+      } else {
+        state.season.leaderboard.forEach((entry, index) => {
+          const item = document.createElement("div");
+          item.className = "item-card";
+          item.innerHTML = `<div class="item-head"><div class="title">#${index + 1} ${entry.name}</div><span class="pill">S${entry.season}</span></div><div class="small">${formatNumber(entry.coins)} coins · ${formatNumber(entry.rebirths)} rebirths</div>`;
+          board.appendChild(item);
+        });
+      }
+      boardCard.appendChild(board);
+      el.tabShop.appendChild(boardCard);
+    }
+
+    function buyGemBoost() {
+      const cost = 10 + state.premiumShop.gemBoostBought * 5;
+      if (state.gems < cost) return;
+      state.gems -= cost;
+      state.premiumShop.gemBoostBought += 1;
+      queueSave();
+      render();
+    }
+
+    function buyCritSkin() {
+      if (state.premiumShop.critSkinBought || state.gems < 20) return;
+      state.gems -= 20;
+      state.premiumShop.critSkinBought = true;
+      if (!state.skins.owned.includes("red")) state.skins.owned.push("red");
+      queueSave();
+      render();
+    }
+
+    function applySkin(id) {
+      if (!state.skins.owned.includes(id)) return;
+      state.skins.current = id;
+      applySkinColors();
+      queueSave();
+      render();
+    }
+
+    function unlockSkinByZone() {
+      const zone = getZone();
+      if (!state.skins.owned.includes(zone.skin)) state.skins.owned.push(zone.skin);
+    }
+
+    function applySkinColors() {
+      const skin = state.skins.current;
+      const map = {
+        cyan: { cyan: "#66d8ff", blue: "#6ea2ff", purple: "#b090ff", red: "#ff7e9b" },
+        gold: { cyan: "#ffd26e", blue: "#ffb84d", purple: "#ffc76a", red: "#ff9b55" },
+        purple: { cyan: "#a88bff", blue: "#8f7dff", purple: "#c19bff", red: "#ff8be1" },
+        red: { cyan: "#ff8799", blue: "#ff6d83", purple: "#ff9ab0", red: "#ff5f75" }
+      };
+      const palette = map[skin] || map.cyan;
+      document.documentElement.style.setProperty("--cyan", palette.cyan);
+      document.documentElement.style.setProperty("--blue", palette.blue);
+      document.documentElement.style.setProperty("--purple", palette.purple);
+      document.documentElement.style.setProperty("--red", palette.red);
+    }
+
+    function hasDebugAccess() {
+      const params = new URLSearchParams(window.location.search);
+      const flag = params.get("debug") === "1" || localStorage.getItem("void-crown-debug") === "1";
+      const admin = (state.adminEmail || "").trim().toLowerCase() === "admin@voidcrown.dev";
+      return flag || admin || state.debugUnlocked;
+    }
+
+    function toggleDevPanel(force) {
+      if (!hasDebugAccess()) return;
+      const show = typeof force === "boolean" ? force : !el.devPanel.classList.contains("show");
+      el.devPanel.classList.toggle("show", show);
+    }
+
+    function triggerManualEvent() {
+      const next = eventConfigs[Math.floor(Math.random() * eventConfigs.length)];
+      activateEvent(next.id);
+      render();
+    }
+
+    function handleTooltip() {
+      document.addEventListener("mouseover", (event) => {
+        const target = event.target.closest("[data-tooltip]");
+        if (!target) return;
+        el.tooltip.textContent = target.dataset.tooltip;
+        el.tooltip.classList.add("show");
+      });
+      document.addEventListener("mousemove", (event) => {
+        el.tooltip.style.left = `${Math.min(window.innerWidth - 300, event.clientX + 14)}px`;
+        el.tooltip.style.top = `${Math.min(window.innerHeight - 120, event.clientY + 14)}px`;
+      });
+      document.addEventListener("mouseout", (event) => {
+        if (event.target.closest("[data-tooltip]")) el.tooltip.classList.remove("show");
+      });
+    }
+
+    function setupEvents() {
+      el.clickButton.addEventListener("click", (event) => handleClick(event));
+      el.bossButton.addEventListener("click", summonBoss);
+      if (el.lootBoxButton) el.lootBoxButton.addEventListener("click", claimLootBox);
+      if (el.investmentButton) el.investmentButton.addEventListener("click", runInvestment);
+      el.utilityPrevButton.addEventListener("click", () => {
+        state.utilityViewIndex = (state.utilityViewIndex + 2) % 3;
+        renderUtilityPanel();
+      });
+      el.utilityNextButton.addEventListener("click", () => {
+        state.utilityViewIndex = (state.utilityViewIndex + 1) % 3;
+        renderUtilityPanel();
+      });
+      el.gachaSkipButton.addEventListener("click", () => {
+        gachaSkipping = true;
+        revealNextPet();
+      });
+      el.gachaCloseButton.addEventListener("click", () => {
+        el.gachaModal.classList.remove("show");
+        currentGachaQueue = [];
+      });
+      el.devCloseButton.addEventListener("click", () => toggleDevPanel(false));
+      el.devAddCoins.addEventListener("click", () => {
+        addCoins(1000000);
+        render();
+      });
+      el.devAddGems.addEventListener("click", () => {
+        state.gems += 100;
+        render();
+      });
+      el.devSpawnPet.addEventListener("click", () => {
+        state.pets.unshift(createPet());
+        render();
+      });
+      el.devRebirth.addEventListener("click", () => {
+        state.coins = Math.max(state.coins, getRebirthCost());
+        tryRebirth();
+      });
+      el.devEvent.addEventListener("click", triggerManualEvent);
+      el.devReset.addEventListener("click", () => {
+        localStorage.removeItem(SAVE_KEY);
+        window.location.reload();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "d") {
+          if (!hasDebugAccess()) {
+            const email = window.prompt("Admin email");
+            if (email && email.trim().toLowerCase() === "admin@voidcrown.dev") {
+              state.adminEmail = email.trim();
+              state.debugUnlocked = true;
+              localStorage.setItem("void-crown-debug", "1");
+              toggleDevPanel(true);
+              queueSave();
+            }
+            return;
+          }
+          toggleDevPanel();
+        }
+      });
+      window.addEventListener("beforeunload", saveGame);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          state.lastLoginAt = now();
+          saveGame();
+        }
+      });
+      handleTooltip();
+    }
+
+    function render() {
+      state.permanentMultiplier = 1;
+      updateTitles();
+      unlockSkinByZone();
+      applySkinColors();
+      el.devPanel.classList.toggle("show", hasDebugAccess() && el.devPanel.classList.contains("show"));
+      renderTop();
+      renderClickStage();
+      renderBossEvent();
+      renderQuests();
+      renderUtilityPanel();
+      renderSidebarButtons();
+      renderTabs();
+      if (state.activeTab === "upgrades") renderUpgradesTab();
+      if (state.activeTab === "pets") renderPetsTab();
+      if (state.activeTab === "zones") renderZonesTab();
+      if (state.activeTab === "rebirth") renderRebirthTab();
+      if (state.activeTab === "skills") renderSkillsTab();
+      if (state.activeTab === "relics") renderRelicsTab();
+      if (state.activeTab === "shop") renderShopTab();
+    }
+
+    function loop() {
+      const t = now();
+      const delta = Math.min(1, (t - state.lastTick) / 1000);
+      state.lastTick = t;
+      gameTick(delta);
+      render();
+    }
+
+    applyOfflineProgress();
+    applySkinColors();
+    setupEvents();
+    render();
+    setInterval(loop, 250);
+    setInterval(queueSave, 5000);
+  </script>
+</body>
+</html>
